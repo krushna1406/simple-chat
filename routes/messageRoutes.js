@@ -47,6 +47,10 @@ router.post('/messages', async (req, res) => {
 
    try {
       await saveMessages();
+
+      const io = req.app.get('io');
+      io.emit('newMessage', newMsg);
+      
       res.status(201).json("Message Added !");
    } catch (err) {
       console.error('Failed to save messages:', err);
