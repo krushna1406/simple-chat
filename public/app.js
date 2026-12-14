@@ -2,7 +2,11 @@ const form = document.getElementById('messageForm');
 const messageContainer = document.getElementById('messages');
 
 const socket = io();
-const nickname = (prompt("Enter your nickname:" || "Guest").trim() || "Guest");
+const nickname = sessionStorage.getItem('nickname');
+
+if(!nickname) {
+   window.location.replace('/');
+}
 
 socket.on('connect', () => {
    socket.emit('join', nickname);

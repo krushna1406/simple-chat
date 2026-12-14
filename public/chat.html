@@ -1,0 +1,37 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+   <meta charset="UTF-8">
+   <meta name="viewport" content="width=device-width, initial-scale=1.0">
+   <title>Message Board</title>
+   <link rel="stylesheet" href="style.css">
+   <script type="module" src="https://unpkg.com/ionicons@8.0.13/dist/ionicons/ionicons.esm.js"></script>
+   <script nomodule src="https://unpkg.com/ionicons@8.0.13/dist/ionicons/ionicons.js"></script>
+</head>
+
+<body>
+   <main class="chat">
+      <header class="chat-header">
+         <h1>A Simple Message Board</h1>
+         <p>Say something nice </p>
+      </header>
+
+      <div class="messages-background">
+         <div id="messages" class="messages"></div>
+         <div class="form-container">
+            <form id="messageForm" class="message-form">
+               <input type="text" id="text" placeholder="Write a message…" maxlength="500" autocomplete="off" required>
+               <button type="submit">
+                  <ion-icon name="send"></ion-icon>
+               </button>
+            </form>
+         </div>
+      </div>
+   </main>
+
+   <script src="/socket.io/socket.io.js"></script>
+   <script src="app.js"></script>
+</body>
+
+</html>
