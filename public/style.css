@@ -194,6 +194,18 @@ body {
    transform: scale(0.96);
 }
 
+.system-notice {
+   width: fit-content;
+   max-width: 90%;
+   margin: 6px auto;
+   padding: 2px 7px;
+   color: #8a6251;
+   background: rgba(255, 255, 255, 0.7);
+   font-size: 0.8rem;
+   text-align: center;
+   border-radius: 5px;
+}
+
 @keyframes pop {
    from {
       opacity: 0;

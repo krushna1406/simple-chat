@@ -30,6 +30,7 @@ io.on('connection', (socket) => {
 
    socket.on('join', (name) => {
       if(typeof name !== 'string') return;
+
       name = name.trim();
       if(!name || name.length > 30) return;
 
@@ -37,7 +38,12 @@ io.on('connection', (socket) => {
       console.log(`${name} joined the chat`);
 
       socket.emit('history', messages);
-   })
+
+      socket.broadcast.emit('user joined', {
+         name,
+         text: `${name} joined`
+      });
+   });
 
    socket.on('chat message', (text) => {
       if(typeof text !== 'string' || !text.trim()) return;
@@ -53,8 +59,17 @@ io.on('connection', (socket) => {
    });
 
    socket.on('disconnect', () => {
-      console.log(`${socket.data.name} Disconnected: `, socket.id);
-   })
+      const name = socket.data.name;
+
+      console.log(`${name} Disconnected: `, socket.id);
+
+      if(name) {
+         socket.broadcast.emit('user left', {
+            name,
+            text: `${name} left`
+         });
+      }
+   });
 })
 
 server.listen(PORT, () => {

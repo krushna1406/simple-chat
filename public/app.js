@@ -21,8 +21,7 @@ function displayMessage(message) {
 
    const avatar = document.createElement('span');
    avatar.className = 'avatar';
-   avatar.textContent = (message.name || '?')
-      .trim().charAt(0).toUpperCase();
+   avatar.textContent = (message.name || '?').trim().charAt(0).toUpperCase();
 
    const body = document.createElement('div');
    body.className = 'message-body';
@@ -44,10 +43,27 @@ function displayMessage(message) {
    messageContainer.scrollTop = messageContainer.scrollHeight;
 }
 
+function displayNotice(message) {
+   const notice = document.createElement('div');
+
+   notice.className = 'system-notice';
+   notice.textContent = message.text;
+
+   messageContainer.appendChild(notice);
+   messageContainer.scrollTop = messageContainer.scrollHeight;
+}
+
+socket.on('user joined', (message) => {
+   displayNotice(message);
+});
+
 socket.on('newMessage', (message) => {
    console.log('New message received:', message);
-
    displayMessage(message);
+});
+
+socket.on('user left', (message) => {
+   displayNotice(message);
 });
 
 socket.on('history', (messages) => {
