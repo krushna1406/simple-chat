@@ -3,7 +3,7 @@
    --text: #1f2937;
    --muted: #bbb2b0;
    --accent: #f0832a;
-   --accent-dark: #e6411c;
+   --accent-dark: #e5502e;
    --bubble: #ffebe2;
 }
 
@@ -56,7 +56,7 @@ body {
    flex: 1;
    min-height: 0;
    overflow: hidden;
-   padding: 5px 0 15px 20px;
+   padding: 5px 5px 15px 10px;
    display: flex;
    flex-direction: column;
    gap: 14px;
@@ -93,15 +93,24 @@ body {
 
 .message {
    display: flex;
-   gap: 12px;
+   gap: 4px;
    align-items: flex-start;
    animation: pop 0.25s ease-out;
 }
 
+.message.own-message {
+   margin-left: auto;
+   flex-direction: row-reverse;
+}
+
+.message.other-message {
+   margin-right: auto;
+}
+
 .avatar {
    flex-shrink: 0;
-   width: 40px;
-   height: 40px;
+   width: 30px;
+   height: 30px;
    border-radius: 50%;
    display: grid;
    place-items: center;
@@ -113,9 +122,14 @@ body {
 .message-body {
    max-width: 60%;
    margin: 5px;
-   padding: 2px 12px 6px 12px;
+   padding: 0 12px 6px 12px;
    background: white;
    border-radius: 2px 12px 12px 12px;
+}
+
+.own-message .message-body {
+   background: var(--accent-dark);
+   border-radius: 12px 2px 12px 12px;
 }
 
 .message-body strong {
@@ -130,11 +144,18 @@ body {
    color:#3b3d3f
 }
 
+.own-message .message-body p {
+   color: white;
+}
+
 .message-body small {
    font-size: 0.66rem;
    display: flex;
    justify-content:flex-end;
    color: var(--muted);
+}
+.own-message .message-body small{
+   color:#ecf3f685;
 }
 
 .msg-container {
@@ -145,10 +166,11 @@ body {
    display: flex;
    gap: 8px;
    padding: 14px;
-   margin-right: 20px;
+   margin-right: 10px;
    border-top: 1px solid #e5e7eb;
    background: #fafafa;
-   border-radius: 10px;
+   border-radius: 20px;
+   box-shadow: 0 5px 5px rgb(169, 169, 169);
 }
 
 .message-form input {

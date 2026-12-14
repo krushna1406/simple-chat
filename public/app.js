@@ -19,15 +19,28 @@ function displayMessage(message) {
    const div = document.createElement('div');
    div.className = 'message';
 
-   const avatar = document.createElement('span');
-   avatar.className = 'avatar';
-   avatar.textContent = (message.name || '?').trim().charAt(0).toUpperCase();
+   const isOwnMessage = message.name === nickname;
+
+   if (isOwnMessage) {
+      div.classList.add('own-message');
+   } else {
+      div.classList.add('other-message');
+
+      const avatar = document.createElement('span');
+      avatar.className = 'avatar';
+      avatar.textContent = (message.name || '?').trim().charAt(0).toUpperCase();
+
+      div.appendChild(avatar);
+   }
 
    const body = document.createElement('div');
    body.className = 'message-body';
 
-   const name = document.createElement('strong');
-   name.textContent = message.name?.trim();
+   if (!isOwnMessage) {
+      const name = document.createElement('strong');
+      name.textContent = message.name?.trim();
+      body.appendChild(name);
+   }
 
    const text = document.createElement('p');
    text.textContent = message.text?.trim();
@@ -35,11 +48,10 @@ function displayMessage(message) {
    const time = document.createElement('small');
    time.textContent = new Date(message.timeStamp).toLocaleString();
 
-   body.append(name, text, time);
-   div.append(avatar, body);
+   body.append(text, time);
+   div.appendChild(body);
 
    messageContainer.appendChild(div);
-
    messageContainer.scrollTop = messageContainer.scrollHeight;
 }
 
