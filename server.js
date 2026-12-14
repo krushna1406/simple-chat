@@ -29,8 +29,14 @@ io.on('connection', (socket) => {
    console.log('User Connected: ', socket.id);
 
    socket.on('join', (name) => {
+      if(typeof name !== 'string') return;
+      name = name.trim();
+      if(!name || name.length > 30) return;
+
       socket.data.name = name;
-      console.log(`${name} joined the chat`)
+      console.log(`${name} joined the chat`);
+
+      socket.emit('history', messages);
    })
 
    socket.on('chat message', (text) => {

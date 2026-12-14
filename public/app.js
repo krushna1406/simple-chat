@@ -50,6 +50,20 @@ socket.on('newMessage', (message) => {
    displayMessage(message);
 });
 
+socket.on('history', (messages) => {
+   messageContainer.textContent = '';
+
+   if(messages.length === 0) {
+      const empty = document.createElement('p');
+      empty.className = 'empty';
+      empty.textContent = 'No messages yet. Be the first to say hi!';
+
+      messageContainer.appendChild(empty);
+      return;
+   }
+   messages.forEach(displayMessage);
+});
+
 form.addEventListener('submit', (e) => {
    e.preventDefault();
 
