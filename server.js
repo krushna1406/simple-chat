@@ -4,11 +4,11 @@ const app = express();
 const path = require('path');
 const {Server} = require('socket.io');
 
-const messageRoutes = require('./routes/messageRoutes');
-
 const server = http.createServer(app);
 const io = new Server(server);
 app.set('io', io);
+
+const messages = [];
 
 require('dotenv').config()
 
@@ -17,7 +17,13 @@ const PORT = process.env.PORT || 3000;
 app.use(express.json());
 app.use(express.static(path.join(__dirname,'public')));
 
-app.use('/api', messageRoutes);
+app.get('/', (req, res) => {
+   res.sendFile(path.join(__dirname, 'public', 'index.html'));
+})
+
+app.get('/chat', (req, res) => {
+   res.sendFile(path.join(__dirname, 'public', 'chat.html'));
+})
 
 io.on('connection', (socket) => {
    console.log('User Connected: ', socket.id);
@@ -26,6 +32,19 @@ io.on('connection', (socket) => {
       socket.data.name = name;
       console.log(`${name} joined the chat`)
    })
+
+   socket.on('chat message', (text) => {
+      if(typeof text !== 'string' || !text.trim()) return;
+
+      const newMsg = {
+         name: socket.data.name || 'Guest',
+         text: text.trim(),
+         timeStamp: new Date()
+      }
+
+      messages.push(newMsg);
+      io.emit('newMessage', newMsg);
+   });
 
    socket.on('disconnect', () => {
       console.log(`${socket.data.name} Disconnected: `, socket.id);

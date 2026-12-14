@@ -62,3 +62,8 @@ body {
    font-weight: 600;
    cursor: pointer;
 }
+
+.chat-icon {
+   color:#e6411c;
+   font-size:xx-large
+}

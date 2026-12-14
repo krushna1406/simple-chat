@@ -6,9 +6,9 @@ form.addEventListener('submit', (e) => {
 
    const nickname = nicknameInput.value.trim();
 
-   if (!nickname) return;
+   if (!nickname) window.location.href = '/';
 
    sessionStorage.setItem('nickname', nickname);
 
-   window.location.href = '/chat.html';
+   window.location.href = '/chat';
 });

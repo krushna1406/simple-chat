@@ -44,48 +44,20 @@ function displayMessage(message) {
    messageContainer.scrollTop = messageContainer.scrollHeight;
 }
 
-async function loadMessages() {
-   const response = await fetch('/api/messages');
-   const messages = await response.json();
-
-   messageContainer.innerHTML = '';
-
-   if (messages.length === 0) {
-      const empty = document.createElement('p');
-      empty.className = 'empty';
-      empty.textContent = 'No messages yet. Be the first to say hi!';
-
-      messageContainer.appendChild(empty);
-      return;
-   }
-   messages.forEach(displayMessage);
-}
-
 socket.on('newMessage', (message) => {
    console.log('New message received:', message);
 
    displayMessage(message);
 });
-loadMessages();
 
-form.addEventListener('submit', async (e) => {
+form.addEventListener('submit', (e) => {
    e.preventDefault();
 
    const text = document.getElementById('text').value.trim();
+   if(!text) return;
 
-   const response = await fetch('/api/messages', {
-      method: 'POST',
-      headers: {
-         'Content-Type': 'application/json'
-      },
-      body: JSON.stringify({
-         name: nickname,
-         text
-      })
-   });
+   socket.emit('chat message', text);
 
-   if (response.ok) {
-      document.getElementById('text').value = '';
-      document.getElementById('text').focus();
-   }
+   document.getElementById('text').value = '';
+   document.getElementById('text').focus();
 });
