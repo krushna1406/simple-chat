@@ -1,35 +1,32 @@
 # Message Board
 
-A simple message board built with **Node.js and Express**. Users enter a name and a message, and the message appears in a shared chat-style list. Messages are saved to a JSON file on the server, so they survive page refreshes and server restarts. The page also checks for new messages every 3 seconds.
+A simple real-time message board built with **Node.js, Express and Socket.IO**. Users choose a nickname, join the chat, and messages appear instantly for everyone. Messages are kept in server memory, so they are cleared when the server restarts.
 
 ## Features
 
-- Send and view messages (name, text, timestamp)
-- Messages persist in `data/messages.json`
-- Auto-refresh every 3 seconds (polling)
-- Server-side validation (empty name or message is rejected)
+- Join with a nickname (kept in `sessionStorage`, so it survives a page refresh)
+- Real-time messaging with Socket.IO (no polling)
+- New users receive the existing message history
+- Join/leave notices for other users
+- Server-side validation (empty message or invalid nickname is ignored)
 - Responsive, chat-style UI
 
 ## Tech Stack
 
-- **Backend:** Node.js, Express 5, dotenv
-- **Frontend:** HTML, CSS, vanilla JavaScript
-- **Storage:** JSON file (`data/messages.json`)
+- **Backend:** Node.js, Express 5, Socket.IO, dotenv
+- **Frontend:** HTML, Tailwind CSS (CDN), vanilla JavaScript
+- **Storage:** In-memory array (not persisted)
 - **Dev tool:** nodemon
 
 ## Project Architecture
 
 ```
-├── server.js                # App entry point: loads env, serves static files, mounts API
-├── routes/
-│   └── messageRoutes.js     # GET/POST /api/messages + load/save logic for the JSON file
+├── server.js                # App entry point: loads env, serves pages, handles Socket.IO events
 ├── public/                  # Frontend, served statically by Express
-│   ├── index.html           # Page structure
-│   ├── style.css            # Styling
-│   └── app.js               # Fetches, renders and sends messages
-├── data/
-│   └── messages.json        # Saved messages (auto-created, git-ignored)
-├── nodemon.json             # Stops nodemon restarting when data/ changes
+│   ├── index.html           # Nickname (join) page
+│   ├── nickname.js          # Saves the nickname and redirects to /chat
+│   ├── chat.html            # Chat page
+│   └── app.js               # Connects to Socket.IO, renders and sends messages
 ├── .env                     # Local config, e.g. PORT (git-ignored)
 └── package.json
 ```
@@ -37,20 +34,25 @@ A simple message board built with **Node.js and Express**. Users enter a name an
 **How it works**
 
 ```
-Browser (public/app.js)  --fetch-->  Express (server.js)  -->  routes/messageRoutes.js  -->  data/messages.json
+Browser (public/app.js)  <--Socket.IO-->  Express + Socket.IO (server.js)  -->  in-memory messages array
 ```
 
-1. On startup, the server loads `data/messages.json` into an in-memory array.
-2. `GET /api/messages` returns all messages.
-3. `POST /api/messages` validates `{ name, text }`, adds a timestamp, pushes it to the array, and writes the array back to the file.
-4. The frontend loads messages on page load and then every 3 seconds, and re-renders the list.
+1. The user enters a nickname on `/`; it is saved in `sessionStorage` and the user is sent to `/chat`.
+2. On connect, the client emits `join`. The server sends back the message `history` and notifies the other users.
+3. When a message is sent, the server validates it, adds the name and timestamp, stores it, and broadcasts it to everyone.
+4. When a user disconnects, the other users get a "left" notice.
 
-## API
+## Pages and Socket Events
 
-| Method | Endpoint        | Body                  | Response                                  |
-|--------|-----------------|-----------------------|-------------------------------------------|
-| GET    | `/api/messages` | -                     |  array of `{ name, text, timeStamp }` |
-| POST   | `/api/messages` | `{ "name", "text" }`  | on success, `400` if name/text is empty |
+Pages: `GET /` (nickname page) and `GET /chat` (chat page).
+
+| Event          | Direction       | Payload                        | Description                              |
+|----------------|-----------------|--------------------------------|------------------------------------------|
+| `join`         | client → server | nickname                       | Registers the user                       |
+| `history`      | server → client | array of `{ name, text, timeStamp }` | Existing messages for the new user |
+| `chat message` | client → server | text                           | Sends a message                          |
+| `newMessage`   | server → client | `{ name, text, timeStamp }`    | New message, sent to all users           |
+| `user joined` / `user left` | server → client | `{ name, text }`  | Notice shown to other users              |
 
 ## Setup Guide
 
@@ -63,8 +65,8 @@ Browser (public/app.js)  --fetch-->  Express (server.js)  -->  routes/messageRou
 
 1. **Clone the repository**
    ```bash
-   git clone https://github.com/krushna1406/skill-me-w1.git
-   cd skill-me-w1
+   git clone https://github.com/krushna1406/simple-chat.git
+   cd simple-chat
    ```
 
 2. **Install dependencies**
@@ -80,20 +82,14 @@ Browser (public/app.js)  --fetch-->  Express (server.js)  -->  routes/messageRou
    echo "PORT=3000" > .env
    ```
 
-4. **Create messages.json file**
-- Create data/ folder inside main project folder and messages.json in data/ . 
-- Add  ```[ ]``` brackets to initialize empty array
-
-5. **Start the server**
+4. **Start the server**
    ```bash
    npm start          # normal mode
    # or
    npm run dev        # auto-restart on code changes (nodemon)
    ```
 
-6. **Open the app** at [http://localhost:3000](http://localhost:3000)
-
-The `data/` folder and `messages.json` are created automatically when the first message is sent.
+5. **Open the app** at [http://localhost:3000](http://localhost:3000)
 
 ## Scripts
 
