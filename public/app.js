@@ -15,15 +15,15 @@ const CLS = {
 
    avatar: 'grid h-[30px] w-[30px] shrink-0 place-items-center rounded-full bg-accent-dark font-bold text-white',
 
-   bodyOther: 'm-[5px] min-w-0 max-w-[70%] rounded-[0px_12px_12px_12px] bg-white px-3 pb-1.5 pt-1',
-   bodyOwn: 'm-[5px] min-w-0 max-w-[70%] rounded-[12px_0px_12px_12px] px-3 pb-1.5 pt-1 bg-accent-dark',
+   bodyOther: 'm-[5px] min-w-0 max-w-[80%] rounded-[0px_12px_12px_12px] bg-white px-3 pb-1.5 pt-1',
+   bodyOwn: 'm-[5px] min-w-36 max-w-[80%] rounded-[12px_0px_12px_12px] px-3 pb-1.5 pt-1 bg-accent-dark',
 
    name: 'block text-[0.7rem] font-semibold text-accent-dark',
-   text: 'm-0 break-words text-2',
+   text: 'm-0 break-words text-sm',
    textOwn: 'text-white',
    textOther: 'text-slate-700',
 
-   time: 'flex justify-end text-[0.66rem]',
+   time: 'flex justify-end text-[0.66rem] whitespace-nowrap',
    timeOwn: 'text-teal-300',
    timeOther: 'text-muted',
 
