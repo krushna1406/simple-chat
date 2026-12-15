@@ -4,48 +4,70 @@ const messageContainer = document.getElementById('messages');
 const socket = io();
 const nickname = sessionStorage.getItem('nickname');
 
-if(!nickname) {
+if (!nickname) {
    window.location.replace('/');
 }
 
+const CLS = {
+   message: 'flex w-fit max-w-[85%] items-start gap-1 animate-pop',
+   ownMessage: 'ml-auto flex-row-reverse',
+   otherMessage: 'mr-auto',
+
+   avatar: 'grid h-[30px] w-[30px] shrink-0 place-items-center rounded-full bg-accent-dark font-bold text-white',
+
+   bodyOther: 'm-[5px] min-w-0 max-w-[70%] rounded-[0px_12px_12px_12px] bg-white px-3 pb-1.5 pt-1',
+   bodyOwn: 'm-[5px] min-w-0 max-w-[70%] rounded-[12px_0px_12px_12px] px-3 pb-1.5 pt-1 bg-accent-dark',
+
+   name: 'block text-[0.7rem] font-semibold text-accent-dark',
+   text: 'm-0 break-words text-2',
+   textOwn: 'text-white',
+   textOther: 'text-slate-700',
+
+   time: 'flex justify-end text-[0.66rem]',
+   timeOwn: 'text-teal-300',
+   timeOther: 'text-muted',
+
+   notice: 'mx-auto my-1.5 w-fit max-w-[90%] rounded-md bg-white/80 px-2 py-1 text-center text-xs text-teal-800',
+
+   empty: 'empty py-5 text-center font-semibold text-teal-700',
+};
+
 socket.on('connect', () => {
    socket.emit('join', nickname);
-})
+});
 
 function displayMessage(message) {
    const empty = messageContainer.querySelector('.empty');
    if (empty) empty.remove();
 
    const div = document.createElement('div');
-   div.className = 'message';
-
    const isOwnMessage = message.name === nickname;
 
-   if (isOwnMessage) {
-      div.classList.add('own-message');
-   } else {
-      div.classList.add('other-message');
+   div.className = `${CLS.message} ${isOwnMessage ? CLS.ownMessage : CLS.otherMessage}`;
 
+   if (!isOwnMessage) {
       const avatar = document.createElement('span');
-      avatar.className = 'avatar';
+      avatar.className = CLS.avatar;
       avatar.textContent = (message.name || '?').trim().charAt(0).toUpperCase();
-
       div.appendChild(avatar);
    }
 
    const body = document.createElement('div');
-   body.className = 'message-body';
+   body.className = `${isOwnMessage ? CLS.bodyOwn : CLS.bodyOther}`;
 
    if (!isOwnMessage) {
       const name = document.createElement('strong');
+      name.className = CLS.name;
       name.textContent = message.name?.trim();
       body.appendChild(name);
    }
 
    const text = document.createElement('p');
+   text.className = `${CLS.text} ${isOwnMessage ? CLS.textOwn : CLS.textOther}`;
    text.textContent = message.text?.trim();
 
    const time = document.createElement('small');
+   time.className = `${CLS.time} ${isOwnMessage ? CLS.timeOwn : CLS.timeOther}`;
    time.textContent = new Date(message.timeStamp).toLocaleString();
 
    body.append(text, time);
@@ -57,49 +79,46 @@ function displayMessage(message) {
 
 function displayNotice(message) {
    const notice = document.createElement('div');
-
-   notice.className = 'system-notice';
+   notice.className = CLS.notice;
    notice.textContent = message.text;
 
    messageContainer.appendChild(notice);
    messageContainer.scrollTop = messageContainer.scrollHeight;
 }
 
-socket.on('user joined', (message) => {
-   displayNotice(message);
-});
+socket.on('user joined', displayNotice);
 
 socket.on('newMessage', (message) => {
    console.log('New message received:', message);
    displayMessage(message);
 });
 
-socket.on('user left', (message) => {
-   displayNotice(message);
-});
+socket.on('user left', displayNotice);
 
 socket.on('history', (messages) => {
    messageContainer.textContent = '';
 
-   if(messages.length === 0) {
+   if (messages.length === 0) {
       const empty = document.createElement('p');
-      empty.className = 'empty';
+      empty.className = CLS.empty;
       empty.textContent = 'No messages yet. Be the first to say hi!';
-
       messageContainer.appendChild(empty);
       return;
    }
+
    messages.forEach(displayMessage);
 });
 
 form.addEventListener('submit', (e) => {
    e.preventDefault();
 
-   const text = document.getElementById('text').value.trim();
-   if(!text) return;
+   const textInput = document.getElementById('text');
+   const text = textInput.value.trim();
+
+   if (!text) return;
 
    socket.emit('chat message', text);
 
-   document.getElementById('text').value = '';
-   document.getElementById('text').focus();
+   textInput.value = '';
+   textInput.focus();
 });

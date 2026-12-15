@@ -5,24 +5,65 @@
    <meta charset="UTF-8">
    <meta name="viewport" content="width=device-width, initial-scale=1.0">
    <title>Join Chat</title>
-   <link rel="stylesheet" href="nickname.css">
+   <script src="https://cdn.tailwindcss.com/3.4.17"></script>
+   <script>
+      // Keep the project's shared colors and animation here.
+      tailwind.config = {
+         theme: {
+            extend: {
+               colors: {
+                  accent: '#1bdead',
+                  'accent-dark': '#119c79',
+                  bubble: '#f0fdfa',
+                  muted: '#94a3b8',
+               },
+               keyframes: {
+                  pop: {
+                     from: { opacity: '0', transform: 'translateY(8px)' },
+                     to: { opacity: '1', transform: 'none' },
+                  },
+               },
+               animation: {
+                  pop: 'pop 0.25s ease-out',
+               },
+            },
+         },
+      };
+   </script>
    <script type="module" src="https://unpkg.com/ionicons@8.0.13/dist/ionicons/ionicons.esm.js"></script>
    <script nomodule src="https://unpkg.com/ionicons@8.0.13/dist/ionicons/ionicons.js"></script>
 </head>
 
-<body>
-   <main class="join-container">
+<body class="m-0 grid min-h-screen place-items-center bg-slate-100 p-5 font-sans text-slate-800">
+   <main class="w-full max-w-[420px] rounded-[20px] bg-bubble p-8 text-center shadow-lg sm:p-9">
+      <ion-icon name="chatbubbles-outline" class="text-5xl text-accent-dark"></ion-icon>
 
-      <ion-icon name="logo-snapchat" class="chat-icon"></ion-icon>
-      <h1>Welcome to Message Board</h1>
-      <p>Choose a nickname to join the conversation.</p>
+      <h1 class="mb-2 mt-3 text-2xl font-bold text-accent-dark">
+         Welcome to Message Board
+      </h1>
 
-      <form id="nicknameForm">
-         <input type="text" id="nickname" placeholder="Enter your nickname" maxlength="30" autocomplete="off" required>
+      <p class="mb-7 text-slate-400">
+         Choose a nickname to join the conversation.
+      </p>
 
-         <button type="submit">Join Chat</button>
+      <form id="nicknameForm" class="flex flex-col gap-4">
+         <input
+            type="text"
+            id="nickname"
+            placeholder="Enter your nickname"
+            maxlength="30"
+            autocomplete="off"
+            required
+            class="w-full rounded-[10px] border border-slate-300 bg-white px-3.5 py-3 text-base outline-none focus:border-2 focus:border-accent"
+         >
+
+         <button
+            type="submit"
+            class="rounded-full bg-accent-dark px-5 py-3 font-semibold text-white transition-colors hover:bg-accent active:scale-[0.98]"
+         >
+            Join Chat
+         </button>
       </form>
-
    </main>
 
    <script src="nickname.js"></script>

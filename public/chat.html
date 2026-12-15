@@ -4,25 +4,61 @@
 <head>
    <meta charset="UTF-8">
    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-   <title>Message Board</title>
-   <link rel="stylesheet" href="style.css">
+   <title>RelayGram - A Simple Message Board</title>
+   <script src="https://cdn.tailwindcss.com/3.4.17"></script>
+   <script>
+      tailwind.config = {
+         theme: {
+            extend: {
+               colors: {
+                  accent: '#1bdead',
+                  'accent-dark': '#119c79',
+                  bubble: '#d9fcf4',
+                  muted: '#94a3b8',
+               },
+               keyframes: {
+                  pop: {
+                     from: { opacity: '0', transform: 'translateY(8px)' },
+                     to: { opacity: '1', transform: 'none' },
+                  },
+               },
+               animation: {
+                  pop: 'pop 0.25s ease-out',
+               },
+            },
+         },
+      };
+   </script>
    <script type="module" src="https://unpkg.com/ionicons@8.0.13/dist/ionicons/ionicons.esm.js"></script>
    <script nomodule src="https://unpkg.com/ionicons@8.0.13/dist/ionicons/ionicons.js"></script>
 </head>
 
-<body>
-   <main class="chat">
-      <header class="chat-header">
-         <h1>A Simple Message Board</h1>
-         <p>Say something nice </p>
+<body class="m-0 flex min-h-screen items-center justify-center bg-slate-100 p-4 font-sans text-slate-800 max-[520px]:p-0">
+   <main class="flex h-[min(90vh,760px)] w-full max-w-[640px] flex-col overflow-hidden rounded-[20px] bg-white shadow-lg max-[520px]:h-screen max-[520px]:rounded-none">
+      <header class="bg-gradient-to-b from-accent to-accent-dark px-6 py-5 text-white">
+         <h1 class="m-0 text-2xl font-bold leading-normal">RelayGram - A Simple Message Board</h1>
+         <p class="mb-0 mt-1 text-[0.9rem] opacity-90">Chat with friends in real time</p>
       </header>
 
-      <div class="messages-background">
-         <div id="messages" class="messages"></div>
-         <div class="form-container">
-            <form id="messageForm" class="message-form">
-               <input type="text" id="text" placeholder="Write a message…" maxlength="500" autocomplete="off" required>
-               <button type="submit">
+      <div class="flex min-h-0 flex-1 flex-col gap-3.5 overflow-hidden bg-bubble p-[5px_5px_15px_10px]">
+         <div id="messages" class="min-h-0 flex-1 overflow-y-auto [&::-webkit-scrollbar-thumb:hover]:bg-accent [&::-webkit-scrollbar-thumb]:rounded-[10px] [&::-webkit-scrollbar-thumb]:bg-teal-100 [&::-webkit-scrollbar-track]:bg-transparent [&::-webkit-scrollbar]:w-1"></div>
+
+         <div class="shrink-0">
+            <form id="messageForm" class="mr-2.5 flex gap-2 rounded-[20px] border-t border-slate-200 bg-slate-50 p-3.5 shadow-md max-[520px]:flex-wrap">
+               <input
+                  type="text"
+                  id="text"
+                  placeholder="Write a message…"
+                  maxlength="500"
+                  autocomplete="off"
+                  required
+                  class="min-w-0 flex-1 rounded-[10px] border border-slate-300 bg-white px-3.5 py-3 text-[0.95rem] outline-none focus:border-accent-dark"
+               >
+               <button
+                  type="submit"
+                  aria-label="Send message"
+                  class="cursor-pointer rounded-full border-0 bg-accent-dark px-[15px] pb-0 pt-[5px] text-base font-semibold text-white transition-transform duration-100 hover:bg-accent active:scale-[0.96]"
+               >
                   <ion-icon name="send"></ion-icon>
                </button>
             </form>
