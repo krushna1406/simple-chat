@@ -19,58 +19,74 @@ app.use(express.static(path.join(__dirname,'public')));
 
 app.get('/', (req, res) => {
    res.sendFile(path.join(__dirname, 'public', 'index.html'));
-})
+});
 
 app.get('/chat', (req, res) => {
    res.sendFile(path.join(__dirname, 'public', 'chat.html'));
-})
+});
+
+const allowedRooms = ['General', 'Study', 'Random'];
 
 io.on('connection', (socket) => {
    console.log('User Connected: ', socket.id);
 
-   socket.on('join', (name) => {
-      if(typeof name !== 'string') return;
+   socket.on('join room', ({ name, room }) => {
+      if (typeof name !== 'string' || typeof room !== 'string') return;
 
       name = name.trim();
-      if(!name || name.length > 30) return;
 
+      if (!name || name.length > 30 || !allowedRooms.includes(room)) return;
+
+      if (socket.data.room) {
+         socket.leave(socket.data.room);
+      }
       socket.data.name = name;
-      console.log(`${name} joined the chat`);
+      socket.data.room = room;
+      socket.join(room);
 
-      socket.emit('history', messages);
+      console.log(`${name} joined ${room}`);
 
-      socket.broadcast.emit('user joined', {
+      const roomMessages = messages.filter(msg => msg.room === room);
+      socket.emit('history', roomMessages);
+
+      socket.to(room).emit('user joined', {
          name,
          text: `${name} joined`
       });
    });
 
    socket.on('chat message', (text) => {
-      if(typeof text !== 'string' || !text.trim()) return;
+      if (typeof text !== 'string' || !text.trim()) return;
+
+      const room = socket.data.room;
+      const name = socket.data.name;
+
+      if (!room || !name) return;
 
       const newMsg = {
-         name: socket.data.name || 'Guest',
+         name,
          text: text.trim(),
+         room,
          timeStamp: new Date()
-      }
-
+      };
       messages.push(newMsg);
-      io.emit('newMessage', newMsg);
+      io.to(room).emit('newMessage', newMsg);
    });
 
    socket.on('disconnect', () => {
       const name = socket.data.name;
+      const room = socket.data.room;
 
-      console.log(`${name} Disconnected: `, socket.id);
+      console.log(`${name} disconnected:`, socket.id);
 
-      if(name) {
-         socket.broadcast.emit('user left', {
+      if (name && room) {
+         socket.to(room).emit('user left', {
             name,
             text: `${name} left`
          });
       }
    });
-})
+});
 
 server.listen(PORT, () => {
    console.log(`Server is running on http://localhost:${PORT}  `)
