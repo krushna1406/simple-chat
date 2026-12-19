@@ -26,37 +26,74 @@ app.get('/chat', (req, res) => {
 });
 
 const allowedRooms = ['General', 'Study', 'Random'];
+const onlineUsers = new Map();
+const DISCONNECT_DELAY = 3000;
 
 io.on('connection', (socket) => {
-   console.log('User Connected: ', socket.id);
+   console.log('User Connected:', socket.id);
 
-   socket.on('join room', ({ name, room }) => {
-      if (typeof name !== 'string' || typeof room !== 'string') return;
+   socket.on('join room', (data) => {
+      if (!data || typeof data !== 'object') return;
 
-      name = name.trim();
+      const { name, room, clientId } = data;
 
-      if (!name || name.length > 30 || !allowedRooms.includes(room)) return;
+      if (
+         typeof name !== 'string' ||
+         typeof room !== 'string' ||
+         typeof clientId !== 'string'
+      ) return;
 
-      if (socket.data.room) {
-         socket.leave(socket.data.room);
+      if (
+         !name ||
+         name.length > 30 ||
+         !allowedRooms.includes(room)
+      ) return;
+
+      const existingUser = onlineUsers.get(clientId);
+
+      if (existingUser) {
+         if (existingUser.disconnectTimer) {
+            clearTimeout(existingUser.disconnectTimer);
+         }
+
+         existingUser.disconnectTimer = null;
+         existingUser.socketId = socket.id;
+         existingUser.name = name.trim();
+      } else {
+         onlineUsers.set(clientId, {
+            name: name.trim(),
+            socketId: socket.id,
+            disconnectTimer: null
+         });
+
+         socket.broadcast.emit('user joined', {
+            name: name.trim(),
+            text: `${name.trim()} joined`
+         });
       }
-      socket.data.name = name;
+
+      socket.data.clientId = clientId;
+      socket.data.name = name.trim();
+
+      const previousRoom = socket.data.room;
+
+      if (previousRoom === room) return;
+
+      if (previousRoom) {
+         socket.leave(previousRoom);
+      }
+
       socket.data.room = room;
       socket.join(room);
 
-      console.log(`${name} joined ${room}`);
+      console.log(`${name} entered ${room}`);
 
       const roomMessages = messages.filter(msg => msg.room === room);
       socket.emit('history', roomMessages);
-
-      socket.to(room).emit('user joined', {
-         name,
-         text: `${name} joined`
-      });
    });
 
    socket.on('chat message', (text) => {
-      if (typeof text !== 'string' || !text.trim()) return;
+      if (typeof text !== 'string' || !text.trim() || text.length > 500) return;
 
       const room = socket.data.room;
       const name = socket.data.name;
@@ -74,19 +111,30 @@ io.on('connection', (socket) => {
    });
 
    socket.on('disconnect', () => {
-      const name = socket.data.name;
-      const room = socket.data.room;
+      const clientId = socket.data.clientId;
+      const user = onlineUsers.get(clientId);
 
-      console.log(`${name} disconnected:`, socket.id);
+      if (!user || user.socketId !== socket.id) return;
 
-      if (name && room) {
-         socket.to(room).emit('user left', {
-            name,
-            text: `${name} left`
+      console.log(`${user.name} disconnected. Waiting for reconnection...`);
+
+      user.disconnectTimer = setTimeout(() => {
+         const currentUser = onlineUsers.get(clientId);
+
+         if (!currentUser || currentUser.socketId !== socket.id) return;
+
+         onlineUsers.delete(clientId);
+
+         io.emit('user left', {
+            name: currentUser.name,
+            text: `${currentUser.name} left`
          });
-      }
+
+         console.log(`${currentUser.name} left ChatPulse`);
+      }, DISCONNECT_DELAY);
    });
 });
+
 
 server.listen(PORT, () => {
    console.log(`Server is running on http://localhost:${PORT}  `)

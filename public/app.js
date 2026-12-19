@@ -1,38 +1,19 @@
 const form = document.getElementById('messageForm');
 const messageContainer = document.getElementById('messages');
 const roomList = document.getElementById('roomList');
-const currentRoomName = document.getElementById('currentRoomName');
 
-let currentRoom = 'General';
-
-roomList.addEventListener('click', (e) => {
-   const button = e.target.closest('.room-btn');
-   if (!button) return;
-
-   const selectedRoom = button.dataset.room;
-   if (selectedRoom === currentRoom) return;
-
-   currentRoom = selectedRoom;
-   currentRoomName.textContent = `# ${currentRoom}`;
-
-   document.querySelectorAll('.room-btn').forEach((btn) => {
-      btn.classList.remove('bg-teal-300', 'font-semibold', 'text-teal-800');
-   });
-
-   button.classList.add('bg-teal-300', 'font-semibold', 'text-teal-800');
-
-   socket.emit('join room', {
-      name: nickname,
-      room: currentRoom
-   });
-});
-
-const socket = io();
 const nickname = sessionStorage.getItem('nickname');
-
 if (!nickname) {
    window.location.replace('/');
 }
+
+let clientId = sessionStorage.getItem('chatpulseClientId');
+if (!clientId) {
+   clientId = crypto.randomUUID();
+   sessionStorage.setItem('chatpulseClientId', clientId);
+}
+
+const socket = io();
 
 const CLS = {
    message: 'flex w-fit max-w-[85%] items-start gap-1 animate-pop',
@@ -58,10 +39,40 @@ const CLS = {
    empty: 'empty py-5 text-center font-semibold text-teal-700',
 };
 
+const currentRoomName = document.getElementById('currentRoomName');
+
+let currentRoom = 'General';
+
+roomList.addEventListener('click', (e) => {
+   const button = e.target.closest('.room-btn');
+   if (!button) return;
+
+   const selectedRoom = button.dataset.room;
+   if (selectedRoom === currentRoom) return;
+
+   currentRoom = selectedRoom;
+   currentRoomName.textContent = `# ${currentRoom}`;
+
+   document.querySelectorAll('.room-btn').forEach((btn) => {
+      btn.classList.remove('bg-teal-300', 'font-semibold', 'text-teal-800');
+   });
+
+   button.classList.add('bg-teal-300', 'font-semibold', 'text-teal-800');
+
+   if (socket.connected) {
+      socket.emit('join room', {
+         name: nickname,
+         room: currentRoom,
+         clientId: clientId
+      });
+   }
+});
+
 socket.on('connect', () => {
    socket.emit('join room', {
       name: nickname,
-      room: currentRoom
+      room: currentRoom,
+      clientId: clientId
    });
 });
 
