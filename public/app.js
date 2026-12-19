@@ -21,13 +21,13 @@ const CLS = {
    ownMessage: 'ml-auto flex-row-reverse',
    otherMessage: 'mr-auto',
 
-   avatar: 'grid h-[30px] w-[30px] shrink-0 place-items-center rounded-full bg-accent-dark font-bold text-white',
+   avatar: 'grid h-[30px] w-[30px] shrink-0 place-items-center rounded-full bg-teal-700 font-bold text-white',
 
    bodyOther: 'm-[5px] min-w-0 max-w-[80%] rounded-[0px_12px_12px_12px] bg-white px-3 pb-1.5 pt-1',
-   bodyOwn: 'm-[5px] min-w-36 max-w-[80%] rounded-[12px_0px_12px_12px] px-3 pb-1.5 pt-1 bg-accent-dark',
+   bodyOwn: 'm-[5px] min-w-36 max-w-[80%] rounded-[12px_0px_12px_12px] px-3 pb-1.5 pt-1 bg-teal-700',
 
-   name: 'block text-[0.7rem] font-semibold text-accent-dark',
-   text: 'm-0 break-words text-sm',
+   name: 'block text-[0.7rem] font-semibold text-teal-700',
+   text: 'm-0 text-sm',
    textOwn: 'text-white',
    textOther: 'text-slate-700',
 
@@ -173,7 +173,7 @@ socket.on('history', (messages) => {
    messageContainer.textContent = '';
 
    renderPresenceNotifications();
-   
+
    if (messages.length === 0) {
       const empty = document.createElement('p');
       empty.className = CLS.empty;
