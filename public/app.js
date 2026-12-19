@@ -42,6 +42,13 @@ const CLS = {
 const currentRoomName = document.getElementById('currentRoomName');
 
 let currentRoom = 'General';
+const defaultRoomButton = roomList.querySelector('[data-room="General"]');
+
+defaultRoomButton.classList.add(
+   'bg-teal-300',
+   'font-semibold',
+   'text-teal-800'
+);
 
 roomList.addEventListener('click', (e) => {
    const button = e.target.closest('.room-btn');
