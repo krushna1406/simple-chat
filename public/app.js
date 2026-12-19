@@ -14,6 +14,7 @@ if (!clientId) {
 }
 
 const socket = io();
+let presenceNotifications = new Map();
 
 const CLS = {
    message: 'flex w-fit max-w-[85%] items-start gap-1 animate-pop',
@@ -124,27 +125,55 @@ function displayMessage(message) {
    messageContainer.scrollTop = messageContainer.scrollHeight;
 }
 
+
 function displayNotice(message) {
    const notice = document.createElement('div');
-   notice.className = CLS.notice;
+   notice.className = `${CLS.notice} presence-notice`;
    notice.textContent = message.text;
 
    messageContainer.appendChild(notice);
    messageContainer.scrollTop = messageContainer.scrollHeight;
 }
 
-socket.on('user joined', displayNotice);
+
+function renderPresenceNotifications() {
+   messageContainer.querySelectorAll('.presence-notice').forEach((notice) => {
+      notice.remove();
+   });
+
+   presenceNotifications.forEach((notification) => {
+      displayNotice({
+         text: `${notification.name} ${notification.event}`
+      });
+   });
+}
+
+
+function handlePresenceNotification(notification) {
+   if (presenceNotifications.has(notification.id)) return;
+
+   presenceNotifications.set(notification.id, notification);
+
+   displayNotice(notification);
+
+   const notices = messageContainer.querySelectorAll('.notice');
+   notices[notices.length - 1]?.classList.add('presence-notice');
+}
+
+
+socket.on('user joined', handlePresenceNotification);
+socket.on('user left', handlePresenceNotification);
 
 socket.on('newMessage', (message) => {
    console.log('New message received:', message);
    displayMessage(message);
 });
 
-socket.on('user left', displayNotice);
-
 socket.on('history', (messages) => {
    messageContainer.textContent = '';
 
+   renderPresenceNotifications();
+   
    if (messages.length === 0) {
       const empty = document.createElement('p');
       empty.className = CLS.empty;
@@ -152,9 +181,18 @@ socket.on('history', (messages) => {
       messageContainer.appendChild(empty);
       return;
    }
-
    messages.forEach(displayMessage);
 });
+
+socket.on('presence history', (notifications) => {
+   presenceNotifications = new Map(
+      notifications.map(notification => [
+         notification.id,
+         notification
+      ])
+   );
+});
+
 
 form.addEventListener('submit', (e) => {
    e.preventDefault();

@@ -8,7 +8,38 @@ const server = http.createServer(app);
 const io = new Server(server);
 app.set('io', io);
 
-const messages = [];
+const db = require('./database');
+
+const saveMessage = db.prepare(`
+   INSERT INTO messages (room, name, text)
+   VALUES (?, ?, ?)
+`);
+
+const getRoomMessages = db.prepare(`
+   SELECT id, room, name, text, created_at AS timeStamp
+   FROM messages
+   WHERE room = ?
+   ORDER BY id DESC
+   LIMIT 50
+`);
+
+const savePresenceEvent = db.prepare(`
+   INSERT INTO presence_events (client_id, name, event)
+   VALUES (?, ?, ?)
+`);
+
+const getPresenceHistory = db.prepare(`
+   SELECT id, name, event, created_at
+   FROM presence_events
+   WHERE id > (
+      SELECT MAX(id)
+      FROM presence_events
+      WHERE client_id = ? AND event = 'joined'
+   )
+   AND client_id != ?
+   ORDER BY id ASC
+   LIMIT 50
+`);
 
 require('dotenv').config()
 
@@ -66,10 +97,18 @@ io.on('connection', (socket) => {
             disconnectTimer: null
          });
 
-         socket.broadcast.emit('user joined', {
-            name: name.trim(),
-            text: `${name.trim()} joined`
-         });
+         try {
+            const result = savePresenceEvent.run(clientId, name.trim(),'joined');
+
+            socket.broadcast.emit('user joined', {
+               id: result.lastInsertRowid,
+               name: name.trim(),
+               event: 'joined',
+               text: `${name.trim()} joined`
+            });
+         } catch(err){
+            console.error('Error saving join event:', err);
+         }
       }
 
       socket.data.clientId = clientId;
@@ -87,9 +126,20 @@ io.on('connection', (socket) => {
       socket.join(room);
 
       console.log(`${name} entered ${room}`);
+      try {
+         const presenceHistory = getPresenceHistory.all(clientId, clientId).reverse();
+         socket.emit('presence history', presenceHistory);
+      } catch(err) {
+         console.log('Error loading presence history: ', err);
+      }
 
-      const roomMessages = messages.filter(msg => msg.room === room);
-      socket.emit('history', roomMessages);
+      try {
+         const roomMessages = getRoomMessages.all(room).reverse();
+         socket.emit('history', roomMessages);
+      } catch(error) {
+         console.error('Error loading room messages:', error);
+         socket.emit('message error', 'Unable to load messages.');
+      }
    });
 
    socket.on('chat message', (text) => {
@@ -100,14 +150,20 @@ io.on('connection', (socket) => {
 
       if (!room || !name) return;
 
-      const newMsg = {
-         name,
-         text: text.trim(),
-         room,
-         timeStamp: new Date()
-      };
-      messages.push(newMsg);
-      io.to(room).emit('newMessage', newMsg);
+      try {
+         const result = saveMessage.run(room, name, text.trim());
+         const newMsg = {
+            name,
+            text: text.trim(),
+            room,
+            timeStamp: new Date()
+         };
+         io.to(room).emit('newMessage', newMsg);
+      } catch(err) {
+         console.error('Error saving message:', err);
+         socket.emit('message error', 'Unable to send message. Please try again.');
+      }
+      
    });
 
    socket.on('disconnect', () => {
@@ -125,16 +181,23 @@ io.on('connection', (socket) => {
 
          onlineUsers.delete(clientId);
 
-         io.emit('user left', {
-            name: currentUser.name,
-            text: `${currentUser.name} left`
-         });
+         try{
+            const result = savePresenceEvent.run(clientId, currentUser.name, 'left');
+
+            io.emit('user left', {
+               id: result.lastInsertRowid,
+               name: currentUser.name,
+               event: 'left',
+               text: `${currentUser.name} left`
+            });
+         } catch(err) {
+            console.error('Error saving leave event: ', err);
+         }
 
          console.log(`${currentUser.name} left ChatPulse`);
       }, DISCONNECT_DELAY);
    });
 });
-
 
 server.listen(PORT, () => {
    console.log(`Server is running on http://localhost:${PORT}  `)
