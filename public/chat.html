@@ -15,6 +15,9 @@
                   'accent-dark': '#119c79',
                   bubble: '#d9fcf4',
                   muted: '#94a3b8',
+                  sidebar: '#115e59',
+                  'sidebar-hover': '#169086',
+                  'sidebar-active': '#5eead4',
                },
                keyframes: {
                   pop: {
@@ -33,37 +36,60 @@
    <script nomodule src="https://unpkg.com/ionicons@8.0.13/dist/ionicons/ionicons.js"></script>
 </head>
 
-<body class="m-0 flex min-h-screen items-center justify-center bg-slate-100 p-4 font-sans text-slate-800 max-[520px]:p-0">
-   <main class="flex h-[min(90vh,760px)] w-full max-w-[640px] flex-col overflow-hidden rounded-[20px] bg-white shadow-lg max-[520px]:h-screen max-[520px]:rounded-none">
-      <header class="bg-gradient-to-b from-accent to-accent-dark px-6 py-5 text-white">
-         <h1 class="m-0 text-2xl font-bold leading-normal">PinchBoard - A Simple Message Board</h1>
-         <p class="mb-0 mt-1 text-[0.9rem] opacity-90">Chat with friends in real time</p>
-      </header>
+<body
+   class="m-0 flex min-h-screen items-center justify-center bg-slate-200 p-4 font-sans text-slate-800 max-[520px]:p-0">
+   <main
+      class="flex h-[min(90vh,760px)] w-full max-w-[900px] overflow-hidden rounded-2xl bg-white shadow-xl max-[520px]:h-screen max-[520px]:rounded-none"
+   >
+      <sidebar class="w-[220px] shrink-0 bg-sidebar p-4 text-white max-[520px]:w-[115px] max-[520px]:p-2">
+         <h1 class="mb-8 text-xl font-bold max-[520px]:text-base">
+            ChatPulse
+         </h1>
 
-      <div class="flex min-h-0 flex-1 flex-col gap-3.5 overflow-hidden bg-bubble p-[5px_5px_15px_10px]">
-         <div id="messages" class="min-h-0 flex-1 overflow-y-auto [&::-webkit-scrollbar-thumb:hover]:bg-accent [&::-webkit-scrollbar-thumb]:rounded-[10px] [&::-webkit-scrollbar-thumb]:bg-teal-100 [&::-webkit-scrollbar-track]:bg-transparent [&::-webkit-scrollbar]:w-1"></div>
+         <p class="mb-3 text-xs font-semibold uppercase tracking-wider text-accent">
+            Channels
+         </p>
 
-         <div class="shrink-0">
-            <form id="messageForm" class="mr-2.5 flex gap-2 rounded-[20px] border-t border-slate-200 bg-slate-50 p-3.5 shadow-md max-[520px]:flex-wrap">
-               <input
-                  type="text"
-                  id="text"
-                  placeholder="Write a message…"
-                  maxlength="500"
-                  autocomplete="off"
-                  required
-                  class="min-w-0 flex-1 rounded-[10px] border border-slate-300 bg-white px-3.5 py-3 text-[0.95rem] outline-none focus:border-accent-dark"
+         <div class="flex flex-col gap-2" id="roomList">
+            <button data-room="General"
+               class="room-btn rounded-lg focus:bg-sidebar-active px-3 py-2 text-left text-sm focus:font-semibold hover:bg-sidebar-hover focus:text-sidebar">
+               # General
+            </button>
+
+            <button data-room="Study" class="room-btn rounded-lg focus:bg-sidebar-active focus:text-sidebar px-3 py-2 text-left text-sm hover:bg-sidebar-hover">
+               # Study
+            </button>
+
+            <button data-room="Random" class="room-btn rounded-lg focus:bg-sidebar-active focus:text-sidebar px-3 py-2 text-left text-sm hover:bg-sidebar-hover">
+               # Random
+            </button>
+         </div>
+      </sidebar>
+
+      <section class="flex min-w-0 flex-1 flex-col">
+         <header class="border-b border-slate-200 px-5 py-4">
+            <h2 id="currentRoomName" class="text-lg font-bold text-sidebar">
+               # General
+            </h2>
+            <p class="text-xs text-slate-500">Chat with everyone in this room</p>
+         </header>
+
+         <div class="flex min-h-0 flex-1 flex-col bg-bubble p-3">
+            <div id="messages" class="min-h-0 flex-1 overflow-y-auto [&::-webkit-scrollbar-thumb:hover]:bg-accent [&::-webkit-scrollbar-thumb]:rounded-[10px] [&::-webkit-scrollbar-thumb]:bg-bubble [&::-webkit-scrollbar-track]:bg-transparent [&::-webkit-scrollbar]:w-1"></div>
+
+            <form id="messageForm" class="mt-3 flex gap-2 rounded-xl border border-slate-200 shadow-md bg-white p-3">
+               <input type="text" id="text" placeholder="Write a message..." maxlength="500" autocomplete="off" required
+                  class="min-w-0 flex-1 rounded-lg border border-slate-200 px-3 py-2 outline-none focus:border-accent-dark">
+
+               <button type="submit"
+                  class="rounded-[50%] bg-accent-dark px-3 py-2 pt-3 font-semibold text-white hover:bg-sidebar"
                >
-               <button
-                  type="submit"
-                  aria-label="Send message"
-                  class="cursor-pointer rounded-full border-0 bg-accent-dark px-[15px] pb-0 pt-[5px] text-base font-semibold text-white transition-transform duration-100 hover:bg-accent active:scale-[0.96]"
-               >
-                  <ion-icon name="send"></ion-icon>
+                  <ion-icon name="send" class="w-5 h-5"></ion-icon>
                </button>
             </form>
          </div>
-      </div>
+      </section>
+
    </main>
 
    <script src="/socket.io/socket.io.js"></script>

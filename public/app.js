@@ -1,5 +1,31 @@
 const form = document.getElementById('messageForm');
 const messageContainer = document.getElementById('messages');
+const roomList = document.getElementById('roomList');
+const currentRoomName = document.getElementById('currentRoomName');
+
+let currentRoom = 'General';
+
+roomList.addEventListener('click', (e) => {
+   const button = e.target.closest('.room-btn');
+   if (!button) return;
+
+   const selectedRoom = button.dataset.room;
+   if (selectedRoom === currentRoom) return;
+
+   currentRoom = selectedRoom;
+   currentRoomName.textContent = `# ${currentRoom}`;
+
+   document.querySelectorAll('.room-btn').forEach((btn) => {
+      btn.classList.remove('bg-teal-300', 'font-semibold', 'text-teal-800');
+   });
+
+   button.classList.add('bg-teal-300', 'font-semibold', 'text-teal-800');
+
+   socket.emit('join room', {
+      name: nickname,
+      room: currentRoom
+   });
+});
 
 const socket = io();
 const nickname = sessionStorage.getItem('nickname');
@@ -33,7 +59,10 @@ const CLS = {
 };
 
 socket.on('connect', () => {
-   socket.emit('join', nickname);
+   socket.emit('join room', {
+      name: nickname,
+      room: currentRoom
+   });
 });
 
 function displayMessage(message) {
