@@ -76,8 +76,10 @@ customRoomList.addEventListener('click', (e) => {
 
    if(roomName === currentRoom) return;
 
-   const confirmJoin = confirm(`Do you want to join ${roomName}?`);
-   if(!confirmJoin) return;
+   if (!joinedCustomRooms.has(roomName)) {
+      const confirmJoin = confirm(`Do you want to join ${roomName}?`);
+      if(!confirmJoin) return;
+   }
 
    socket.emit('join room', {
       name: nickname,
@@ -107,7 +109,15 @@ socket.on('room joined', (roomName) => {
    currentRoom = roomName;
    currentRoomName.textContent = `# ${roomName}`;
 
-   // Remove active styling from all room buttons
+   if (!['General', 'Study', 'Random'].includes(roomName)) {
+      joinedCustomRooms.add(roomName);
+
+      sessionStorage.setItem(
+         'joinedCustomRooms',
+         JSON.stringify([...joinedCustomRooms])
+      );
+   }
+
    document.querySelectorAll('.room-btn, .custom-room-btn').forEach(button => {
       button.classList.remove(
          'bg-teal-300',
@@ -122,7 +132,8 @@ socket.on('room joined', (roomName) => {
    selectedButton?.classList.add(
       'bg-teal-300',
       'font-bold',
-      'text-teal-800'
+      'text-teal-800',
+      'focus:bg-teal-300'
    );
 
    customRoomList.querySelectorAll('.join-room-btn').forEach(button => {
@@ -162,6 +173,11 @@ createRoomForm.addEventListener('submit', (e) => {
 const currentRoomName = document.getElementById('currentRoomName');
 
 let currentRoom = 'General';
+
+const joinedCustomRooms = new Set(
+   JSON.parse(sessionStorage.getItem('joinedCustomRooms') || '[]')
+);
+
 const defaultRoomButton = roomList.querySelector('[data-room="General"]');
 
 defaultRoomButton.classList.add(
