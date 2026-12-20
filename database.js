@@ -19,6 +19,19 @@ db.exec(`
       event TEXT NOT NULL,
       created_at TEXT DEFAULT CURRENT_TIMESTAMP
    );
+
+   CREATE TABLE IF NOT EXISTS rooms (
+      id INTEGER PRIMARY KEY AUTOINCREMENT,
+      name TEXT NOT NULL COLLATE NOCASE UNIQUE,
+      created_by TEXT NOT NULL,
+      created_at TEXT DEFAULT CURRENT_TIMESTAMP
+   );
+
+   INSERT OR IGNORE INTO rooms (name, created_by)
+   VALUES
+      ('General', 'System'),
+      ('Study', 'System'),
+      ('Random', 'System');
 `);
 
 module.exports = db;

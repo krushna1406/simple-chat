@@ -37,8 +37,30 @@ const getPresenceHistory = db.prepare(`
       WHERE client_id = ? AND event = 'joined'
    )
    AND client_id != ?
-   ORDER BY id ASC
+   ORDER BY id DESC
    LIMIT 50
+`);
+
+const getRooms = db.prepare(`
+   SELECT name, created_by
+   FROM rooms
+   ORDER BY
+      CASE
+         WHEN name IN ('General', 'Study', 'Random') THEN 0
+         ELSE 1
+      END,
+      id DESC
+`);
+
+const findRoom = db.prepare(`
+   SELECT name
+   FROM rooms
+   WHERE name = ?
+`);
+
+const createRoom = db.prepare(`
+   INSERT INTO rooms (name, created_by)
+   VALUES (?, ?)
 `);
 
 require('dotenv').config()
@@ -56,12 +78,51 @@ app.get('/chat', (req, res) => {
    res.sendFile(path.join(__dirname, 'public', 'chat.html'));
 });
 
-const allowedRooms = ['General', 'Study', 'Random'];
 const onlineUsers = new Map();
 const DISCONNECT_DELAY = 3000;
 
+
+function switchRoom(socket, room) {
+   const previousRoom = socket.data.room;
+
+   if (previousRoom === room) return;
+
+   if (previousRoom) {
+      socket.leave(previousRoom);
+   }
+
+   socket.data.room = room;
+   socket.join(room);
+
+   console.log(`${socket.data.name} entered ${room}`);
+
+   try {
+      const presenceHistory = getPresenceHistory
+         .all(socket.data.clientId, socket.data.clientId)
+         .reverse();
+
+      socket.emit('presence history', presenceHistory);
+   } catch (err) {
+      console.error('Error loading presence history:', err);
+   }
+
+   try {
+      const roomMessages = getRoomMessages.all(room).reverse();
+      socket.emit('history', roomMessages);
+   } catch (err) {
+      console.error('Error loading room messages:', err);
+      socket.emit('message error', 'Unable to load messages.');
+   }
+}
+
 io.on('connection', (socket) => {
    console.log('User Connected:', socket.id);
+
+   try {
+      socket.emit('room list', getRooms.all());
+   } catch (err) {
+      console.error('Error loading rooms:', err);
+   }
 
    socket.on('join room', (data) => {
       if (!data || typeof data !== 'object') return;
@@ -76,8 +137,7 @@ io.on('connection', (socket) => {
 
       if (
          !name ||
-         name.length > 30 ||
-         !allowedRooms.includes(room)
+         name.length > 30
       ) return;
 
       const existingUser = onlineUsers.get(clientId);
@@ -114,31 +174,59 @@ io.on('connection', (socket) => {
       socket.data.clientId = clientId;
       socket.data.name = name.trim();
 
-      const previousRoom = socket.data.room;
+      const existingRoom = findRoom.get(room);
 
-      if (previousRoom === room) return;
+      if (!existingRoom) {
+         socket.emit('room error', 'This room does not exist.');
+         return;
+      }
+      switchRoom(socket, existingRoom.name);f
+   });
 
-      if (previousRoom) {
-         socket.leave(previousRoom);
+   socket.on('create room', (roomName) => {
+      if (typeof roomName !== 'string') return;
+
+      roomName = roomName.trim();
+
+      if (!roomName || roomName.length > 30) {
+         socket.emit('room error', 'Room name must be between 1 and 30 characters.');
+         return;
       }
 
-      socket.data.room = room;
-      socket.join(room);
+      const defaultRooms = ['General', 'Study', 'Random'];
 
-      console.log(`${name} entered ${room}`);
-      try {
-         const presenceHistory = getPresenceHistory.all(clientId, clientId).reverse();
-         socket.emit('presence history', presenceHistory);
-      } catch(err) {
-         console.log('Error loading presence history: ', err);
+      if (defaultRooms.some(room => room.toLowerCase() === roomName.toLowerCase())) {
+         socket.emit('room error', 'This room already exists.');
+         return;
+      }
+
+      if (!socket.data.name) {
+         socket.emit('room error', 'Please join ChatPulse first.');
+         return;
       }
 
       try {
-         const roomMessages = getRoomMessages.all(room).reverse();
-         socket.emit('history', roomMessages);
-      } catch(error) {
-         console.error('Error loading room messages:', error);
-         socket.emit('message error', 'Unable to load messages.');
+         if (findRoom.get(roomName)) {
+            socket.emit('room error', 'A room with this name already exists.');
+            return;
+         }
+
+         createRoom.run(roomName, socket.data.name);
+
+         const newRoom = {
+            name: roomName,
+            created_by: socket.data.name
+         };
+
+         io.emit('room created', newRoom);
+
+         switchRoom(socket, roomName);
+
+         console.log(`${socket.data.name} created room: ${roomName}`);
+
+      } catch (err) {
+         console.error('Error creating room:', err);
+         socket.emit('room error', 'Unable to create room. Please try again.');
       }
    });
 

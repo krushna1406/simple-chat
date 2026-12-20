@@ -47,7 +47,7 @@ const defaultRoomButton = roomList.querySelector('[data-room="General"]');
 
 defaultRoomButton.classList.add(
    'bg-teal-300',
-   'font-semibold',
+   'font-bold',
    'text-teal-800'
 );
 
@@ -62,10 +62,10 @@ roomList.addEventListener('click', (e) => {
    currentRoomName.textContent = `# ${currentRoom}`;
 
    document.querySelectorAll('.room-btn').forEach((btn) => {
-      btn.classList.remove('bg-teal-300', 'font-semibold', 'text-teal-800');
+      btn.classList.remove('bg-teal-300', 'font-bold', 'text-teal-800');
    });
 
-   button.classList.add('bg-teal-300', 'font-semibold', 'text-teal-800');
+   button.classList.add('bg-teal-300', 'font-bold', 'text-teal-800');
 
    if (socket.connected) {
       socket.emit('join room', {
