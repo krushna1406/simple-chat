@@ -93,6 +93,7 @@ function switchRoom(socket, room) {
 
    socket.data.room = room;
    socket.join(room);
+   socket.emit('room joined', room);
 
    console.log(`${socket.data.name} entered ${room}`);
 

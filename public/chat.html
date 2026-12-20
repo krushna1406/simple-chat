@@ -46,23 +46,72 @@
             ChatPulse
          </h1>
 
-         <p class="mb-3 text-xs font-semibold uppercase tracking-wider text-accent">
+         <p class="mb-3 text-xs font-semibold uppercase tracking-wider text-amber-400">
             Channels
          </p>
 
          <div class="flex flex-col gap-2" id="roomList">
             <button data-room="General"
-               class="room-btn rounded-lg focus:bg-sidebar-active px-3 py-2 text-left text-sm focus:font-semibold hover:bg-sidebar-hover focus:text-sidebar">
+               class="room-btn rounded-lg focus:bg-sidebar-active px-3 py-2 text-left text-sm focus:font-semibold hover:bg-sidebar-hover focus:text-sidebar"
+            >
                # General
             </button>
 
-            <button data-room="Study" class="room-btn rounded-lg focus:bg-sidebar-active focus:text-sidebar px-3 py-2 text-left text-sm hover:bg-sidebar-hover">
+            <button data-room="Study" 
+               class="room-btn rounded-lg focus:bg-sidebar-active focus:text-sidebar px-3 py-2 text-left text-sm hover:bg-sidebar-hover"
+            >
                # Study
             </button>
 
-            <button data-room="Random" class="room-btn rounded-lg focus:bg-sidebar-active focus:text-sidebar px-3 py-2 text-left text-sm hover:bg-sidebar-hover">
+            <button data-room="Random" 
+               class="room-btn rounded-lg focus:bg-sidebar-active focus:text-sidebar px-3 py-2 text-left text-sm hover:bg-sidebar-hover"
+            >
                # Random
             </button>
+
+
+            <div class="flex justify-between">
+               <p class="mt-2 text-xs font-semibold uppercase tracking-wider text-amber-400">
+                  Custom Rooms
+               </p>
+
+               <button
+                  type="button"
+                  id="showCreateRoomBtn"
+                  class="pr-3 mt-1 text-sm font-semibold text-white"
+               >
+                  <ion-icon name="add-circle-outline" class="text-xl text-amber-400"></ion-icon>
+               </button>
+            </div>
+            <hr/>
+
+            <form id="createRoomForm" class="mt-3 hidden">
+               <div class="flex gap-2 relative">              
+                  <input
+                     type="text"
+                     id="roomNameInput"
+                     placeholder="Enter room name"
+                     maxlength="30"
+                     required
+                     class="mb-2 w-full min-w-0 rounded-lg border border-slate-500 px-2 py-1 text-sm  text-slate-800 outline-none focus:border-accent bg-transparent text-white"
+                  >
+               
+                  <button
+                     type="button"
+                     id="cancelCreateRoomBtn"
+                     class="absolute right-1 top-1"
+                  >
+                     <ion-icon name="close" class="text-slate-400"></ion-icon>
+                  </button>
+               </div>
+            </form>
+         </div>
+
+         <div class="mt-6">         
+            <div
+               id="customRoomList"
+               class="max-h-40 overflow-y-auto"
+            ></div>
          </div>
       </sidebar>
 
