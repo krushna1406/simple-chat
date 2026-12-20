@@ -180,7 +180,7 @@ io.on('connection', (socket) => {
          socket.emit('room error', 'This room does not exist.');
          return;
       }
-      switchRoom(socket, existingRoom.name);f
+      switchRoom(socket, existingRoom.name);
    });
 
    socket.on('create room', (roomName) => {
