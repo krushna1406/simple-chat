@@ -1,6 +1,6 @@
 import { socket } from './socket.js';
 import { nickname } from './session.js';
-import { form, messageContainer } from './dom.js';
+import { form, messageContainer, input } from './dom.js';
 import { CLS } from './styles.js';
 import { renderPresenceNotifications } from './presence.js';
 
@@ -63,6 +63,11 @@ socket.on('history', (messages) => {
       return;
    }
    messages.forEach(displayMessage);
+});
+
+document.getElementById('btn').onclick = () => (picker.hidden = !picker.hidden);
+   picker.addEventListener('emoji-click', (e) => {
+   input.value += e.detail.unicode;
 });
 
 form.addEventListener('submit', (e) => {

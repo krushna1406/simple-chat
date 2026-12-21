@@ -7,3 +7,5 @@ export const cancelCreateRoomBtn = document.getElementById('cancelCreateRoomBtn'
 export const createRoomForm = document.getElementById('createRoomForm');
 export const roomNameInput = document.getElementById('roomNameInput');
 export const currentRoomName = document.getElementById('currentRoomName');
+export const input = document.getElementById('text');
+export const picker = document.getElementById('picker');
