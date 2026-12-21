@@ -37,39 +37,88 @@
 </head>
 
 <body
-   class="m-0 flex min-h-screen items-center justify-center bg-slate-200 p-4 font-sans text-slate-800 max-[520px]:p-0">
+   class="m-0 flex h-full items-center justify-center bg-slate-200 font-sans text-slate-800 max-[520px]:p-0">
    <main
-      class="flex h-[min(90vh,760px)] w-full max-w-[900px] overflow-hidden rounded-2xl bg-white shadow-xl max-[520px]:h-screen max-[520px]:rounded-none"
+      class="flex h-screen w-full overflow-hidden bg-white shadow-xl max-[520px]:h-screen max-[520px]:rounded-none"
    >
-      <sidebar class="w-[220px] shrink-0 bg-sidebar p-4 text-white max-[520px]:w-[115px] max-[520px]:p-2">
+      <sidebar class="w-56 shrink-0 bg-sidebar p-4 text-white max-[520px]:w-[115px] max-[520px]:p-2">
          <h1 class="mb-8 text-xl font-bold max-[520px]:text-base">
             ChatPulse
          </h1>
 
-         <p class="mb-3 text-xs font-semibold uppercase tracking-wider text-accent">
+         <p class="mb-3 text-xs font-semibold uppercase tracking-wider text-amber-400">
             Channels
          </p>
 
          <div class="flex flex-col gap-2" id="roomList">
             <button data-room="General"
-               class="room-btn rounded-lg focus:bg-sidebar-active px-3 py-2 text-left text-sm focus:font-semibold hover:bg-sidebar-hover focus:text-sidebar">
+               class="room-btn rounded-lg focus:bg-sidebar-active px-3 py-2 text-left text-sm focus:font-semibold hover:bg-sidebar-hover focus:text-sidebar"
+            >
                # General
             </button>
 
-            <button data-room="Study" class="room-btn rounded-lg focus:bg-sidebar-active focus:text-sidebar px-3 py-2 text-left text-sm hover:bg-sidebar-hover">
+            <button data-room="Study" 
+               class="room-btn rounded-lg focus:bg-sidebar-active focus:text-sidebar px-3 py-2 text-left text-sm hover:bg-sidebar-hover"
+            >
                # Study
             </button>
 
-            <button data-room="Random" class="room-btn rounded-lg focus:bg-sidebar-active focus:text-sidebar px-3 py-2 text-left text-sm hover:bg-sidebar-hover">
+            <button data-room="Random" 
+               class="room-btn rounded-lg focus:bg-sidebar-active focus:text-sidebar px-3 py-2 text-left text-sm hover:bg-sidebar-hover"
+            >
                # Random
             </button>
+
+
+            <div class="flex justify-between">
+               <p class="mt-2 text-xs font-semibold uppercase tracking-wider text-amber-400">
+                  Custom Rooms
+               </p>
+
+               <button
+                  type="button"
+                  id="showCreateRoomBtn"
+                  class="pr-3 mt-1 text-sm font-semibold text-white"
+               >
+                  <ion-icon name="add-circle-outline" class="text-xl text-amber-400"></ion-icon>
+               </button>
+            </div>
+            <hr/>
+
+            <form id="createRoomForm" class="mt-3 hidden">
+               <div class="flex gap-2 relative">              
+                  <input
+                     type="text"
+                     id="roomNameInput"
+                     placeholder="Enter room name"
+                     maxlength="30"
+                     required
+                     class="mb-2 w-full min-w-0 rounded-lg border border-slate-500 px-2 py-1 text-sm  text-slate-800 outline-none focus:border-accent bg-transparent text-white"
+                  >
+               
+                  <button
+                     type="button"
+                     id="cancelCreateRoomBtn"
+                     class="absolute right-1 top-1"
+                  >
+                     <ion-icon name="close" class="text-slate-400"></ion-icon>
+                  </button>
+               </div>
+            </form>
+         </div>
+
+         <div class="mt-6">         
+            <div
+               id="customRoomList"
+               class="max-h-40 overflow-y-auto"
+            ></div>
          </div>
       </sidebar>
 
       <section class="flex min-w-0 flex-1 flex-col">
          <header class="border-b border-slate-200 px-5 py-4">
             <h2 id="currentRoomName" class="text-lg font-bold text-sidebar">
-               # General
+               # General 
             </h2>
             <p class="text-xs text-slate-500">Chat with everyone in this room</p>
          </header>
@@ -77,9 +126,9 @@
          <div class="flex min-h-0 flex-1 flex-col bg-bubble p-3">
             <div id="messages" class="min-h-0 flex-1 overflow-y-auto [&::-webkit-scrollbar-thumb:hover]:bg-accent [&::-webkit-scrollbar-thumb]:rounded-[10px] [&::-webkit-scrollbar-thumb]:bg-bubble [&::-webkit-scrollbar-track]:bg-transparent [&::-webkit-scrollbar]:w-1"></div>
 
-            <form id="messageForm" class="mt-3 flex gap-2 rounded-xl border border-slate-200 shadow-md bg-white p-3">
+            <form id="messageForm" class="mx-auto mt-3 w-[70%] flex gap-2 rounded-3xl border border-slate-200 shadow-md bg-white px-6 py-3">
                <input type="text" id="text" placeholder="Write a message..." maxlength="500" autocomplete="off" required
-                  class="min-w-0 flex-1 rounded-lg border border-slate-200 px-3 py-2 outline-none focus:border-accent-dark">
+                  class="min-w-0 flex-1 rounded-3xl border border-slate-200 px-3 py-2 outline-none focus:border-accent-dark">
 
                <button type="submit"
                   class="rounded-[50%] bg-accent-dark px-3 py-2 pt-3 font-semibold text-white hover:bg-sidebar"
