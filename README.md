@@ -1,6 +1,6 @@
 # Message Board
 
-A simple real-time message board built with **Node.js, Express and Socket.IO**. Users choose a nickname, join the chat, and messages appear instantly for everyone. Messages are kept in server memory, so they are cleared when the server restarts.
+A simple real-time message board built with **Node.js, Express and Socket.IO**. Users choose a nickname, join the chat, and messages appear instantly for everyone. Messages are stored in loacl storage using SQLite.
 
 ## Features
 
@@ -15,7 +15,7 @@ A simple real-time message board built with **Node.js, Express and Socket.IO**. 
 
 - **Backend:** Node.js, Express 5, Socket.IO, dotenv
 - **Frontend:** HTML, Tailwind CSS (CDN), vanilla JavaScript
-- **Storage:** In-memory array (not persisted)
+- **Storage:** SQLite local storage
 - **Dev tool:** nodemon
 
 ## Project Architecture
@@ -58,7 +58,7 @@ A simple real-time message board built with **Node.js, Express and Socket.IO**. 
 **How it works**
 
 ```
-Browser (public/js/chat/)  <--Socket.IO-->  Express + Socket.IO (src/socket/)  -->  in-memory messages array
+Browser (public/js/chat/)  <-- Socket.IO -->  Express + Socket.IO (src/socket/)  -->  SQLite disk storage
 ```
 
 1. The user enters a nickname on `/`; it is saved in `sessionStorage` and the user is sent to `/chat`.
