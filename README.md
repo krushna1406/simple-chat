@@ -21,20 +21,44 @@ A simple real-time message board built with **Node.js, Express and Socket.IO**. 
 ## Project Architecture
 
 ```
-├── server.js                # App entry point: loads env, serves pages, handles Socket.IO events
-├── public/                  # Frontend, served statically by Express
-│   ├── index.html           # Nickname (join) page
-│   ├── nickname.js          # Saves the nickname and redirects to /chat
-│   ├── chat.html            # Chat page
-│   └── app.js               # Connects to Socket.IO, renders and sends messages
-├── .env                     # Local config, e.g. PORT (git-ignored)
+├── server.js                  # Entry point: creates the server and connects the parts
+├── src/                       # Backend
+│   ├── db/
+│   │   ├── database.js        # SQLite connection and tables
+│   │   ├── messageQueries.js
+│   │   ├── presenceQueries.js
+│   │   └── roomQueries.js
+│   ├── routes/
+│   │   └── pages.js           # GET / and GET /chat
+│   └── socket/
+│       ├── index.js           # Handles new connections, registers features
+│       ├── rooms.js           # Join, create and switch rooms
+│       ├── messages.js        # Chat messages
+│       └── presence.js        # Online users, join/leave notices
+├── public/                    # Frontend
+│   ├── index.html             # Nickname (join) page
+│   ├── chat.html              # Chat page
+│   └── js/
+│       ├── nickname.js        # Saves the nickname and redirects to /chat
+│       └── chat/
+│           ├── main.js        # Entry point: imports each feature
+│           ├── socket.js      # Socket.IO connection
+│           ├── session.js     # Nickname and client ID
+│           ├── dom.js         # Page elements
+│           ├── styles.js      # Tailwind class names used by JS
+│           ├── rooms.js       # Room list, switching, creating
+│           ├── messages.js    # Showing and sending messages
+│           └── presence.js    # Join/leave notices
+├── .env                       # Local config, e.g. PORT (git-ignored)
 └── package.json
 ```
+
+**Adding a feature:** create a file in `src/socket/` and register it in `src/socket/index.js`, then create a file in `public/js/chat/` and import it in `main.js`.
 
 **How it works**
 
 ```
-Browser (public/app.js)  <--Socket.IO-->  Express + Socket.IO (server.js)  -->  in-memory messages array
+Browser (public/js/chat/)  <--Socket.IO-->  Express + Socket.IO (src/socket/)  -->  in-memory messages array
 ```
 
 1. The user enters a nickname on `/`; it is saved in `sessionStorage` and the user is sent to `/chat`.

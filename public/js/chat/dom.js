@@ -1,0 +1,9 @@
+export const form = document.getElementById('messageForm');
+export const messageContainer = document.getElementById('messages');
+export const roomList = document.getElementById('roomList');
+export const customRoomList = document.getElementById('customRoomList');
+export const showCreateRoomBtn = document.getElementById('showCreateRoomBtn');
+export const cancelCreateRoomBtn = document.getElementById('cancelCreateRoomBtn');
+export const createRoomForm = document.getElementById('createRoomForm');
+export const roomNameInput = document.getElementById('roomNameInput');
+export const currentRoomName = document.getElementById('currentRoomName');
