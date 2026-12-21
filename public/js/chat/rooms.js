@@ -17,7 +17,6 @@ const customRooms = new Map();
 function displayCustomRoom(room) {
    const roomKey = room.name.toLowerCase();
 
-   // Prevent duplicate room buttons
    if (customRooms.has(roomKey)) return;
 
    customRooms.set(roomKey, room.name);
@@ -100,7 +99,8 @@ socket.on('room joined', (roomName) => {
       'bg-teal-300',
       'font-bold',
       'text-teal-800',
-      'focus:bg-teal-300'
+      'focus:bg-teal-300',
+      'truncate'
    );
 
    customRoomList.querySelectorAll('.join-room-btn').forEach(button => {
