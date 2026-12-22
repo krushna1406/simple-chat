@@ -16,7 +16,7 @@
                   'accent-dark': '#119c79',
                   bubble: '#d9fcf4',
                   muted: '#94a3b8',
-                  sidebar: '#115e59',
+                  sidebar: '#0f4d43',
                   'sidebar-hover': '#169086',
                   'sidebar-active': '#5eead4',
                },
@@ -43,7 +43,7 @@
       class="flex h-screen w-full overflow-hidden bg-white shadow-xl max-[520px]:h-screen max-[520px]:rounded-none"
    >
       <sidebar class="w-56 shrink-0 bg-sidebar p-4 text-white max-[520px]:w-[115px] max-[520px]:p-2">
-         <h1 class="mb-8 text-xl font-bold max-[520px]:text-base">
+         <h1 class="mb-8 text-xl text-amber-500 font-bold max-[520px]:text-base">
             ChatPulse
          </h1>
 
@@ -124,10 +124,10 @@
             <p class="text-xs text-slate-500">Chat with everyone in this room</p>
          </header>
 
-         <div class="flex min-h-0 flex-1 flex-col bg-bubble p-3">
+         <div class="relative flex min-h-0 flex-1 flex-col bg-bubble p-3">
             <div id="messages" class="min-h-0 flex-1 overflow-y-auto [&::-webkit-scrollbar-thumb:hover]:bg-accent [&::-webkit-scrollbar-thumb]:rounded-[10px] [&::-webkit-scrollbar-thumb]:bg-bubble [&::-webkit-scrollbar-track]:bg-transparent [&::-webkit-scrollbar]:w-1"></div>
 
-            <emoji-picker id="picker" hidden></emoji-picker>
+            <emoji-picker id="picker" class="absolute bottom-24 left-20" hidden></emoji-picker>
 
             <form id="messageForm" 
                class="mx-auto mt-3 w-[70%] flex gap-2 rounded-3xl border border-slate-200 shadow-md bg-white px-6 pl-3 py-3"
