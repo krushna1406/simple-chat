@@ -3,6 +3,7 @@ import { nickname } from './session.js';
 import { form, messageContainer, input, sendBtn, picker } from './dom.js';
 import { CLS } from './styles.js';
 import { renderPresenceNotifications } from './presence.js';
+import { addReactionArea } from './reactions.js';
 
 function displayMessage(message) {
    const empty = messageContainer.querySelector('.empty');
@@ -39,7 +40,18 @@ function displayMessage(message) {
    time.textContent = new Date(message.timeStamp).toLocaleString();
 
    body.append(text, time);
-   div.appendChild(body);
+
+   // The column holds the row (bubble + reaction button) and the reactions below it
+   const column = document.createElement('div');
+   column.className = `${CLS.column} ${isOwnMessage ? CLS.columnOwn : ''}`;
+
+   const row = document.createElement('div');
+   row.className = CLS.row;
+   row.appendChild(body);
+
+   column.appendChild(row);
+   div.appendChild(column);
+   addReactionArea(column, row, message, isOwnMessage);
 
    messageContainer.appendChild(div);
    messageContainer.scrollTop = messageContainer.scrollHeight;

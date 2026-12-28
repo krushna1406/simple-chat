@@ -12,6 +12,7 @@ function registerMessageHandlers(io, socket) {
       try {
          const result = saveMessage.run(room, name, text.trim());
          const newMsg = {
+            id: Number(result.lastInsertRowid),
             name,
             text: text.trim(),
             room,

@@ -1,6 +1,7 @@
 const { getRoomMessages } = require('../db/messageQueries');
 const { getPresenceHistory } = require('../db/presenceQueries');
 const { findRoom, createRoom } = require('../db/roomQueries');
+const { getReactions } = require('../db/reactionQueries');
 const { registerUser } = require('./presence');
 const { setRoomUser } = require('./roomUsers');
 
@@ -34,6 +35,9 @@ function switchRoom(io, socket, room) {
 
    try {
       const roomMessages = getRoomMessages.all(room).reverse();
+      roomMessages.forEach((message) => {
+         message.reactions = getReactions(message.id);
+      });
       socket.emit('history', roomMessages);
    } catch (err) {
       console.error('Error loading room messages:', err);

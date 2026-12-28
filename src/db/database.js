@@ -27,6 +27,13 @@ db.exec(`
       created_at TEXT DEFAULT CURRENT_TIMESTAMP
    );
 
+   CREATE TABLE IF NOT EXISTS message_reactions (
+      message_id INTEGER NOT NULL,
+      name TEXT NOT NULL,
+      emoji TEXT NOT NULL,
+      PRIMARY KEY (message_id, name)
+   );
+
    INSERT OR IGNORE INTO rooms (name, created_by)
    VALUES
       ('General', 'System'),

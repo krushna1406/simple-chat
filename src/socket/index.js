@@ -4,6 +4,7 @@ const { registerMessageHandlers } = require('./messages');
 const { registerPresenceHandlers } = require('./presence');
 const { registerRoomUserHandlers } = require('./roomUsers');
 const { registerTypingHandlers } = require('./typing');
+const { registerReactionHandlers } = require('./reactions');
 
 function setupSocket(io) {
    io.on('connection', (socket) => {
@@ -20,6 +21,7 @@ function setupSocket(io) {
       registerPresenceHandlers(io, socket);
       registerRoomUserHandlers(io, socket);
       registerTypingHandlers(io, socket);
+      registerReactionHandlers(io, socket);
    });
 }
 
