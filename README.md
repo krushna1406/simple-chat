@@ -1,21 +1,25 @@
-# Message Board
+# ChatPulse - Messaging App
 
-A simple real-time message board built with **Node.js, Express and Socket.IO**. Users choose a nickname, join the chat, and messages appear instantly for everyone. Messages are stored in loacl storage using SQLite.
+A real-time chat app built with **Node.js, Express and Socket.IO**. Users choose a nickname and chat in rooms, with a live online list and typing indicators. Messages are stored in a local SQLite database.
 
 ## Features
 
 - Join with a nickname (kept in `sessionStorage`, so it survives a page refresh)
-- Real-time messaging with Socket.IO (no polling)
-- New users receive the existing message history
-- Join/leave notices for other users
-- Server-side validation (empty message or invalid nickname is ignored)
-- Responsive, chat-style UI
+- Default rooms (General, Study, Random) and custom rooms
+- Real-time messaging with Socket.IO
+- The last 50 messages of a room are loaded when you enter it
+- "3 online" button in the top-right corner that lists the users in the room
+- Typing status in the chat header and an animated dots bubble
+- Join/leave notices (a 3-second wait means a quick refresh is not shown as leaving)
+- Emoji picker, auto-scroll, and Send disabled for empty input
+- Server-side checks on nicknames, room names and messages
+- Phone-friendly layout
 
 ## Tech Stack
 
-- **Backend:** Node.js, Express 5, Socket.IO, dotenv
+- **Backend:** Node.js, Express 5, Socket.IO, better-sqlite3, dotenv
 - **Frontend:** HTML, Tailwind CSS (CDN), vanilla JavaScript
-- **Storage:** SQLite local storage
+- **Storage:** SQLite (`chatpulse.db`, created automatically)
 - **Dev tool:** nodemon
 
 ## Project Architecture
@@ -34,7 +38,9 @@ A simple real-time message board built with **Node.js, Express and Socket.IO**. 
 │       ├── index.js           # Handles new connections, registers features
 │       ├── rooms.js           # Join, create and switch rooms
 │       ├── messages.js        # Chat messages
-│       └── presence.js        # Online users, join/leave notices
+│       ├── presence.js        # Join/leave notices
+│       ├── roomUsers.js       # Online users in each room
+│       └── typing.js          # Typing indicator
 ├── public/                    # Frontend
 │   ├── index.html             # Nickname (join) page
 │   ├── chat.html              # Chat page
@@ -48,7 +54,11 @@ A simple real-time message board built with **Node.js, Express and Socket.IO**. 
 │           ├── styles.js      # Tailwind class names used by JS
 │           ├── rooms.js       # Room list, switching, creating
 │           ├── messages.js    # Showing and sending messages
-│           └── presence.js    # Join/leave notices
+│           ├── presence.js    # Join/leave notices
+│           ├── onlineUsers.js # Online button and list
+│           ├── typing.js      # Typing status and bubble
+│           └── mobile.js      # Sidebar menu on phones
+├── docs/screenshots/          # Images used in this README
 ├── .env                       # Local config, e.g. PORT (git-ignored)
 └── package.json
 ```
@@ -58,32 +68,62 @@ A simple real-time message board built with **Node.js, Express and Socket.IO**. 
 **How it works**
 
 ```
-Browser (public/js/chat/)  <-- Socket.IO -->  Express + Socket.IO (src/socket/)  -->  SQLite disk storage
+Browser (public/js/chat/)  <-- Socket.IO -->  Express + Socket.IO (src/socket/)  -->  SQLite
 ```
 
 1. The user enters a nickname on `/`; it is saved in `sessionStorage` and the user is sent to `/chat`.
-2. On connect, the client emits `join`. The server sends back the message `history` and notifies the other users.
-3. When a message is sent, the server validates it, adds the name and timestamp, stores it, and broadcasts it to everyone.
-4. When a user disconnects, the other users get a "left" notice.
+2. The client emits `join room`. The server sends back the room's history and updates the online list.
+3. A message is checked, saved, and sent to everyone in that room.
+4. The server keeps a `Map` of socket ID to `{ name, room }`, updated on join, room switch and disconnect.
+5. While a user types, others in the room see an indicator. It stops after 1.5 seconds without a keypress.
+
+## Screenshots
+
+![Chat room with online users](docs/screenshots/chat.png)
+![Typing indicator](docs/screenshots/typing.png)
+![Phone view](docs/screenshots/mobile.png)
 
 ## Pages and Socket Events
 
 Pages: `GET /` (nickname page) and `GET /chat` (chat page).
 
-| Event          | Direction       | Payload                        | Description                              |
-|----------------|-----------------|--------------------------------|------------------------------------------|
-| `join`         | client → server | nickname                       | Registers the user                       |
-| `history`      | server → client | array of `{ name, text, timeStamp }` | Existing messages for the new user |
-| `chat message` | client → server | text                           | Sends a message                          |
-| `newMessage`   | server → client | `{ name, text, timeStamp }`    | New message, sent to all users           |
-| `user joined` / `user left` | server → client | `{ name, text }`  | Notice shown to other users              |
+### Browser to server
+
+| Event | Payload | What it does |
+|---|---|---|
+| `join room` | `{ name, room, clientId }` | Join or switch to a room |
+| `create room` | room name (string) | Create a room and enter it |
+| `chat message` | message text (string, max 500) | Send a message |
+| `typing` | none | User started typing |
+| `stop typing` | none | User paused, sent or cleared the text |
+
+`disconnect` is built into Socket.IO. The server uses it to remove the user from the online list.
+
+### Server to browser
+
+| Event | Sent to | Payload |
+|---|---|---|
+| `room list` | new connection | `[{ name, created_by }]` |
+| `room created` | everyone | `{ name, created_by }` |
+| `room joined` | the sender | room name (string) |
+| `room users` | everyone in the room | `[name, name, ...]` |
+| `history` | the sender | `[{ id, room, name, text, timeStamp }]` |
+| `presence history` | the sender | `[{ id, name, event, created_at }]` |
+| `newMessage` | everyone in the room | `{ name, text, room, timeStamp }` |
+| `typing` | others in the room | `{ id, name }` |
+| `stop typing` | others in the room | `{ id, name }` |
+| `user joined` | everyone else | `{ id, name, event, text }` |
+| `user left` | everyone (after 3 s) | `{ id, name, event, text }` |
+| `room error` | the sender | error text (string) |
+| `message error` | the sender | error text (string) |
 
 ## Setup Guide
 
 ### Prerequisites
 
-- [Node.js](https://nodejs.org/) v18 or higher (includes npm)
+- [Node.js](https://nodejs.org/) v22 or higher (includes npm)
 - Git
+- An internet connection (styles and icons load from CDNs)
 
 ### Steps
 
@@ -93,17 +133,14 @@ Pages: `GET /` (nickname page) and `GET /chat` (chat page).
    cd simple-chat
    ```
 
-2. **Install dependencies**
+2. **Install dependencies** (includes nodemon)
    ```bash
    npm install
    ```
-   ```bash
-   npm install -D nodemon # Optional
-   ```
 
-3. **Create the environment file (.env)** (optional, the default port is 3000)
-   ```bash
-   echo "PORT=3000" > .env
+3. **Create a `.env` file** (optional, the default port is 3000)
+   ```
+   PORT=3000
    ```
 
 4. **Start the server**
@@ -113,7 +150,7 @@ Pages: `GET /` (nickname page) and `GET /chat` (chat page).
    npm run dev        # auto-restart on code changes (nodemon)
    ```
 
-5. **Open the app** at [http://localhost:3000](http://localhost:3000)
+5. **Open the app** at [http://localhost:3000](http://localhost:3000). To try the live features, open 2-3 new tabs, use a different nickname in each and join the same room.
 
 ## Scripts
 
