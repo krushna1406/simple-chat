@@ -1,13 +1,18 @@
 # ChatPulse - Messaging App
 
-A real-time chat app built with **Node.js, Express and Socket.IO**. Users choose a nickname and chat in rooms, with a live online list and typing indicators. Messages are stored in a local SQLite database.
+A real-time chat app built with **Node.js, Express and Socket.IO**. Users choose a nickname and chat in rooms, with emoji reactions, a live online list and typing indicators. Messages and reactions are stored in a local SQLite database.
 
 ## Features
 
 - Join with a nickname (kept in `sessionStorage`, so it survives a page refresh)
 - Default rooms (General, Study, Random) and custom rooms
 - Real-time messaging with Socket.IO
-- The last 50 messages of a room are loaded when you enter it
+- Emoji reactions (👍 ❤️ 😂 😮 😢 🙏 🎉) on other users' messages, updated live for everyone in the room
+  - The reaction button sits beside the message and appears on hover (always visible on touch screens)
+  - One reaction per user per message: a new emoji replaces the old one, and the same emoji removes it
+  - Reaction counts show below the message; hover a count to see who reacted
+
+- The last 50 messages of a room, with their reactions, are loaded when you enter it
 - "3 online" button in the top-right corner that lists the users in the room
 - Typing status in the chat header and an animated dots bubble
 - Join/leave notices (a 3-second wait means a quick refresh is not shown as leaving)
@@ -31,6 +36,7 @@ A real-time chat app built with **Node.js, Express and Socket.IO**. Users choose
 │   │   ├── database.js        # SQLite connection and tables
 │   │   ├── messageQueries.js
 │   │   ├── presenceQueries.js
+│   │   ├── reactionQueries.js # Save, remove and read reactions
 │   │   └── roomQueries.js
 │   ├── routes/
 │   │   └── pages.js           # GET / and GET /chat
@@ -38,6 +44,7 @@ A real-time chat app built with **Node.js, Express and Socket.IO**. Users choose
 │       ├── index.js           # Handles new connections, registers features
 │       ├── rooms.js           # Join, create and switch rooms
 │       ├── messages.js        # Chat messages
+│       ├── reactions.js       # Emoji reactions
 │       ├── presence.js        # Join/leave notices
 │       ├── roomUsers.js       # Online users in each room
 │       └── typing.js          # Typing indicator
@@ -54,16 +61,16 @@ A real-time chat app built with **Node.js, Express and Socket.IO**. Users choose
 │           ├── styles.js      # Tailwind class names used by JS
 │           ├── rooms.js       # Room list, switching, creating
 │           ├── messages.js    # Showing and sending messages
+│           ├── reactions.js   # Reaction button, emoji bar and counts
 │           ├── presence.js    # Join/leave notices
 │           ├── onlineUsers.js # Online button and list
 │           ├── typing.js      # Typing status and bubble
 │           └── mobile.js      # Sidebar menu on phones
-├── docs/screenshots/          # Images used in this README
 ├── .env                       # Local config, e.g. PORT (git-ignored)
 └── package.json
 ```
 
-**Adding a feature:** create a file in `src/socket/` and register it in `src/socket/index.js`, then create a file in `public/js/chat/` and import it in `main.js`.
+**Adding a feature:** create a file in `src/socket/` and register it in `src/socket/index.js`, then create a file in `public/js/chat/` and import it in `main.js` (or in the file that uses it, as `messages.js` does with `reactions.js`).
 
 **How it works**
 
@@ -76,12 +83,7 @@ Browser (public/js/chat/)  <-- Socket.IO -->  Express + Socket.IO (src/socket/) 
 3. A message is checked, saved, and sent to everyone in that room.
 4. The server keeps a `Map` of socket ID to `{ name, room }`, updated on join, room switch and disconnect.
 5. While a user types, others in the room see an indicator. It stops after 1.5 seconds without a keypress.
-
-## Screenshots
-
-![Chat room with online users](docs/screenshots/chat.png)
-![Typing indicator](docs/screenshots/typing.png)
-![Phone view](docs/screenshots/mobile.png)
+6. When a user picks an emoji, the client emits `toggle reaction`. The server saves or removes it in the `message_reactions` table and sends the message's updated reactions to the room.
 
 ## Pages and Socket Events
 
@@ -96,6 +98,7 @@ Pages: `GET /` (nickname page) and `GET /chat` (chat page).
 | `chat message` | message text (string, max 500) | Send a message |
 | `typing` | none | User started typing |
 | `stop typing` | none | User paused, sent or cleared the text |
+| `toggle reaction` | `{ messageId, emoji }` | Add, change or remove your reaction |
 
 `disconnect` is built into Socket.IO. The server uses it to remove the user from the online list.
 
@@ -107,11 +110,12 @@ Pages: `GET /` (nickname page) and `GET /chat` (chat page).
 | `room created` | everyone | `{ name, created_by }` |
 | `room joined` | the sender | room name (string) |
 | `room users` | everyone in the room | `[name, name, ...]` |
-| `history` | the sender | `[{ id, room, name, text, timeStamp }]` |
+| `history` | the sender | `[{ id, room, name, text, timeStamp, reactions }]` |
 | `presence history` | the sender | `[{ id, name, event, created_at }]` |
-| `newMessage` | everyone in the room | `{ name, text, room, timeStamp }` |
+| `newMessage` | everyone in the room | `{ id, name, text, room, timeStamp }` |
 | `typing` | others in the room | `{ id, name }` |
 | `stop typing` | others in the room | `{ id, name }` |
+| `reaction updated` | everyone in the room | `{ messageId, reactions }`, where `reactions` is `{ emoji: [name, ...] }` |
 | `user joined` | everyone else | `{ id, name, event, text }` |
 | `user left` | everyone (after 3 s) | `{ id, name, event, text }` |
 | `room error` | the sender | error text (string) |
