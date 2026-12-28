@@ -6,7 +6,7 @@ const {
    getReactions
 } = require('../db/reactionQueries');
 
-const EMOJIS = ['👍', '❤️', '😂', '😮', '😢', '🙏'];
+const EMOJIS = ['👍', '❤️', '😂', '😮', '😢', '🙏', '🎉'];
 
 function registerReactionHandlers(io, socket) {
    socket.on('toggle reaction', (data) => {
