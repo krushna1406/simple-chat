@@ -1,6 +1,6 @@
 import { socket } from './socket.js';
 import { nickname } from './session.js';
-import { form, messageContainer, input } from './dom.js';
+import { form, messageContainer, input, sendBtn, picker } from './dom.js';
 import { CLS } from './styles.js';
 import { renderPresenceNotifications } from './presence.js';
 
@@ -65,9 +65,19 @@ socket.on('history', (messages) => {
    messages.forEach(displayMessage);
 });
 
+// Send stays disabled while the input is empty
+function updateSendButton() {
+   sendBtn.disabled = !input.value.trim();
+}
+
+input.addEventListener('input', updateSendButton);
+
+socket.on('message error', (text) => alert(text));
+
 document.getElementById('btn').onclick = () => (picker.hidden = !picker.hidden);
    picker.addEventListener('emoji-click', (e) => {
    input.value += e.detail.unicode;
+   updateSendButton();
 });
 
 form.addEventListener('submit', (e) => {
@@ -81,5 +91,7 @@ form.addEventListener('submit', (e) => {
    socket.emit('chat message', text);
 
    textInput.value = '';
+   updateSendButton();
+   picker.hidden = true;
    textInput.focus();
 });

@@ -67,6 +67,8 @@ socket.on('room list', (rooms) => {
 });
 
 
+socket.on('room error', (text) => alert(text));
+
 socket.on('room created', (room) => {
    displayCustomRoom(room);
 });

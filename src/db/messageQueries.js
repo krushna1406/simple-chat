@@ -6,7 +6,7 @@ const saveMessage = db.prepare(`
 `);
 
 const getRoomMessages = db.prepare(`
-   SELECT id, room, name, text, created_at AS timeStamp
+   SELECT id, room, name, text, strftime('%Y-%m-%dT%H:%M:%SZ', created_at) AS timeStamp
    FROM messages
    WHERE room = ?
    ORDER BY id DESC

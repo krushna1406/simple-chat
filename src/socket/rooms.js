@@ -2,19 +2,23 @@ const { getRoomMessages } = require('../db/messageQueries');
 const { getPresenceHistory } = require('../db/presenceQueries');
 const { findRoom, createRoom } = require('../db/roomQueries');
 const { registerUser } = require('./presence');
+const { setRoomUser } = require('./roomUsers');
 
-function switchRoom(socket, room) {
+function switchRoom(io, socket, room) {
    const previousRoom = socket.data.room;
 
    if (previousRoom === room) return;
 
    if (previousRoom) {
+      // remove my typing indicator from the old room
+      socket.to(previousRoom).emit('stop typing', { id: socket.id, name: socket.data.name });
       socket.leave(previousRoom);
    }
 
    socket.data.room = room;
    socket.join(room);
    socket.emit('room joined', room);
+   setRoomUser(io, socket, room);
 
    console.log(`${socket.data.name} entered ${room}`);
 
@@ -62,7 +66,7 @@ function registerRoomHandlers(io, socket) {
          socket.emit('room error', 'This room does not exist.');
          return;
       }
-      switchRoom(socket, existingRoom.name);
+      switchRoom(io, socket, existingRoom.name);
    });
 
    socket.on('create room', (roomName) => {
@@ -102,7 +106,7 @@ function registerRoomHandlers(io, socket) {
 
          io.emit('room created', newRoom);
 
-         switchRoom(socket, roomName);
+         switchRoom(io, socket, roomName);
 
          console.log(`${socket.data.name} created room: ${roomName}`);
 

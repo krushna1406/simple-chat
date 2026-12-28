@@ -21,12 +21,17 @@
                   'sidebar-active': '#5eead4',
                },
                keyframes: {
+                  dot: {
+                     '0%, 60%, 100%': { transform: 'translateY(0)', opacity: '0.4' },
+                     '30%': { transform: 'translateY(-5px)', opacity: '1' },
+                  },
                   pop: {
                      from: { opacity: '0', transform: 'translateY(8px)' },
                      to: { opacity: '1', transform: 'none' },
                   },
                },
                animation: {
+                  dot: 'dot 1.2s infinite ease-in-out',
                   pop: 'pop 0.25s ease-out',
                },
             },
@@ -40,9 +45,12 @@
 <body
    class="m-0 flex h-full items-center justify-center bg-slate-200 font-sans text-slate-800 max-[520px]:p-0">
    <main
-      class="flex h-screen w-full overflow-hidden bg-white shadow-xl max-[520px]:h-screen max-[520px]:rounded-none"
+      class="flex h-[100dvh] w-full overflow-hidden bg-white shadow-xl"
    >
-      <sidebar class="w-56 shrink-0 bg-sidebar p-4 text-white max-[520px]:w-[115px] max-[520px]:p-2">
+      <sidebar id="sidebar" 
+         class="w-56 shrink-0 overflow-y-auto bg-sidebar p-4 text-white max-md:fixed max-md:inset-y-0 max-md:left-0 max-md:z-20 max-md:shadow-2xl max-md:transition-transform max-md:duration-300 max-md:ease-in-out">
+         <button type="button" id="closeMenuBtn" aria-label="Close menu" class="float-right text-2xl md:hidden">&times;</button>
+
          <h1 class="mb-8 text-xl text-amber-500 font-bold max-[520px]:text-base">
             ChatPulse
          </h1>
@@ -114,23 +122,52 @@
                class="max-h-40 overflow-y-auto"
             ></div>
          </div>
-      </sidebar>
+            </sidebar>
 
       <section class="flex min-w-0 flex-1 flex-col">
-         <header class="border-b border-slate-200 px-5 py-4">
+         <header class="flex items-center gap-3 border-b border-slate-200 px-5 py-4">
+            <button type="button" id="openMenuBtn" aria-label="Open rooms and online users" class="text-2xl text-sidebar md:hidden">&#9776;</button>
+            <div class="min-w-0 flex-1">
             <h2 id="currentRoomName" class="text-lg font-bold text-sidebar">
                # General 
             </h2>
-            <p class="text-xs text-slate-500">Chat with everyone in this room</p>
+            <p id="roomSubtitle" class="truncate text-xs text-slate-500" aria-live="polite">Chat with everyone in this room</p>
+            </div>
+
+            <div class="relative shrink-0">
+               <button type="button" id="onlineBtn" aria-expanded="false"
+                  class="flex items-center gap-2 rounded-full border border-slate-200 bg-white px-3 py-1.5 text-sm font-semibold text-sidebar shadow-sm hover:bg-bubble"
+               >
+                  <span class="h-2.5 w-2.5 rounded-full bg-green-500"></span>
+                  <span id="onlineText">0 online</span>
+                  <span class="text-xs">&#9662;</span>
+               </button>
+
+               <div id="onlinePanel" class="absolute right-0 top-full z-30 mt-2 hidden w-52 rounded-xl border border-slate-200 bg-white p-2 shadow-xl">
+                  <p class="px-2 py-1 text-xs font-semibold uppercase text-slate-400">In this room</p>
+                  <ul id="onlineList" class="max-h-60 overflow-y-auto text-sm"></ul>
+               </div>
+            </div>
          </header>
 
          <div class="relative flex min-h-0 flex-1 flex-col bg-bubble p-3">
             <div id="messages" class="min-h-0 flex-1 overflow-y-auto [&::-webkit-scrollbar-thumb:hover]:bg-accent [&::-webkit-scrollbar-thumb]:rounded-[10px] [&::-webkit-scrollbar-thumb]:bg-bubble [&::-webkit-scrollbar-track]:bg-transparent [&::-webkit-scrollbar]:w-1"></div>
 
-            <emoji-picker id="picker" class="absolute bottom-24 left-20" hidden></emoji-picker>
+            <div id="typingBubble" class="hidden pt-2">
+               <div class="flex w-fit items-center gap-2 animate-pop">
+                  <span id="typingAvatar" class="grid h-[30px] w-[30px] place-items-center rounded-full bg-teal-700 font-bold text-white"></span>
+                  <div class="flex gap-1 rounded-[0px_16px_16px_16px] bg-white px-4 py-3 shadow-sm">
+                     <span class="h-2 w-2 rounded-full bg-teal-600 animate-dot"></span>
+                     <span class="h-2 w-2 rounded-full bg-teal-600 animate-dot [animation-delay:0.2s]"></span>
+                     <span class="h-2 w-2 rounded-full bg-teal-600 animate-dot [animation-delay:0.4s]"></span>
+                  </div>
+               </div>
+            </div>
+
+            <emoji-picker id="picker" class="absolute bottom-24 left-2 max-w-[95%] md:left-20" hidden></emoji-picker>
 
             <form id="messageForm" 
-               class="mx-auto mt-3 w-[70%] flex gap-2 rounded-3xl border border-slate-200 shadow-md bg-white px-6 pl-3 py-3"
+               class="mx-auto mt-1 flex w-full gap-2 rounded-3xl border border-slate-200 bg-white py-3 pl-3 pr-3 shadow-md md:w-[70%] md:pr-6"
             >
                <button id="btn" type="button">
                   <ion-icon name="happy-outline" class="w-7 h-7 text-slate-500 translate-y-1"></ion-icon>
@@ -139,8 +176,8 @@
                <input type="text" id="text" placeholder="Write a message..." maxlength="500" autocomplete="off" required
                   class="min-w-0 flex-1 rounded-3xl border border-slate-200 px-3 py-2 outline-none focus:border-accent-dark">
 
-               <button type="submit"
-                  class="rounded-[50%] bg-accent-dark px-3 py-2 pt-3 font-semibold text-white hover:bg-sidebar"
+               <button type="submit" id="sendBtn" aria-label="Send" disabled
+                  class="disabled:cursor-not-allowed disabled:opacity-40 rounded-[50%] bg-accent-dark px-3 py-2 pt-3 font-semibold text-white hover:bg-sidebar"
                >
                   <ion-icon name="send" class="w-5 h-5"></ion-icon>
                </button>
